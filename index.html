@@ -661,6 +661,17 @@ with check (true);</pre>
       return String(url || '').trim().replace(/\/+$/, '');
     }
 
+    function buildSupabaseHeaders(rawKey, extra = {}) {
+      const key = String(rawKey || '').trim();
+      const headers = Object.assign({ 'apikey': key }, extra);
+      // Only send Authorization Bearer for legacy JWT keys (eyJ...);
+      // newer sb_publishable_ keys are not JWTs and fail with HTTP 401 if sent as Bearer.
+      if (key && !key.startsWith('sb_')) {
+        headers['Authorization'] = `Bearer ${key}`;
+      }
+      return headers;
+    }
+
     function updateSyncIndicator(status, text) {
       const dot = document.getElementById('sync-status-dot');
       const label = document.getElementById('sync-status-label');
@@ -719,12 +730,10 @@ with check (true);</pre>
         state.updatedAt = nowIso;
         const res = await fetch(`${base}/rest/v1/life_os_saves?on_conflict=sync_code`, {
           method: 'POST',
-          headers: {
-            'apikey': cfg.key.trim(),
-            'Authorization': `Bearer ${cfg.key.trim()}`,
+          headers: buildSupabaseHeaders(cfg.key, {
             'Content-Type': 'application/json',
             'Prefer': 'resolution=merge-duplicates,return=minimal'
-          },
+          }),
           body: JSON.stringify([{
             sync_code: cfg.syncCode.trim(),
             state_json: state,
@@ -763,10 +772,7 @@ with check (true);</pre>
         const encoded = encodeURIComponent(cfg.syncCode.trim());
         const res = await fetch(`${base}/rest/v1/life_os_saves?sync_code=eq.${encoded}&select=state_json,updated_at`, {
           method: 'GET',
-          headers: {
-            'apikey': cfg.key.trim(),
-            'Authorization': `Bearer ${cfg.key.trim()}`
-          }
+          headers: buildSupabaseHeaders(cfg.key)
         });
         if (!res.ok) {
           throw new Error(`HTTP ${res.status}`);
