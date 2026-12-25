@@ -1,3 +1,4 @@
+// Life OS Service Worker v1.1 (network-first so updates always apply)
 self.addEventListener('install', (event) => {
   self.skipWaiting();
 });

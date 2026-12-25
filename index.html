@@ -14,6 +14,7 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
     body {
@@ -66,7 +67,7 @@
           <i data-lucide="compass" class="h-5 w-5 text-white"></i>
         </div>
         <div class="min-w-0">
-          <h1 class="truncate text-base font-bold tracking-tight text-white">Life OS <span class="text-xs font-medium text-sky-400">v1.0</span></h1>
+          <h1 class="truncate text-base font-bold tracking-tight text-white">Life OS <span class="text-xs font-medium text-sky-400">v1.1</span></h1>
           <p class="truncate text-[11px] text-slate-400">人生操作系统 · 让每一次努力都可视化</p>
         </div>
       </div>
@@ -661,11 +662,31 @@ with check (true);</pre>
       return String(url || '').trim().replace(/\/+$/, '');
     }
 
+    let sbClient = null;
+    let sbClientSig = '';
+
+    function getSupabaseClient(cfg) {
+      if (!window.supabase || typeof window.supabase.createClient !== 'function') {
+        return null;
+      }
+      const base = normalizeSupabaseUrl(cfg.url);
+      const key = String(cfg.key || '').trim();
+      const sig = base + '|' + key;
+      if (sbClient && sbClientSig === sig) return sbClient;
+      sbClient = window.supabase.createClient(base, key, {
+        auth: {
+          persistSession: false,
+          autoRefreshToken: false,
+          detectSessionInUrl: false
+        }
+      });
+      sbClientSig = sig;
+      return sbClient;
+    }
+
     function buildSupabaseHeaders(rawKey, extra = {}) {
       const key = String(rawKey || '').trim();
       const headers = Object.assign({ 'apikey': key }, extra);
-      // Only send Authorization Bearer for legacy JWT keys (eyJ...);
-      // newer sb_publishable_ keys are not JWTs and fail with HTTP 401 if sent as Bearer.
       if (key && !key.startsWith('sb_')) {
         headers['Authorization'] = `Bearer ${key}`;
       }
@@ -725,23 +746,31 @@ with check (true);</pre>
       isSyncBusy = true;
       updateSyncIndicator('syncing', '正在上传到云端...');
       try {
-        const base = normalizeSupabaseUrl(cfg.url);
         const nowIso = state.updatedAt || new Date().toISOString();
         state.updatedAt = nowIso;
-        const res = await fetch(`${base}/rest/v1/life_os_saves?on_conflict=sync_code`, {
-          method: 'POST',
-          headers: buildSupabaseHeaders(cfg.key, {
-            'Content-Type': 'application/json',
-            'Prefer': 'resolution=merge-duplicates,return=minimal'
-          }),
-          body: JSON.stringify([{
-            sync_code: cfg.syncCode.trim(),
-            state_json: state,
-            updated_at: nowIso
-          }])
-        });
-        if (!res.ok) {
-          throw new Error(`HTTP ${res.status}`);
+        const payload = {
+          sync_code: cfg.syncCode.trim(),
+          state_json: state,
+          updated_at: nowIso
+        };
+        const client = getSupabaseClient(cfg);
+        if (client) {
+          const { error } = await client.from('life_os_saves').upsert(payload, { onConflict: 'sync_code' });
+          if (error) throw new Error(error.message || JSON.stringify(error));
+        } else {
+          const base = normalizeSupabaseUrl(cfg.url);
+          const res = await fetch(`${base}/rest/v1/life_os_saves?on_conflict=sync_code`, {
+            method: 'POST',
+            headers: buildSupabaseHeaders(cfg.key, {
+              'Content-Type': 'application/json',
+              'Prefer': 'resolution=merge-duplicates,return=minimal'
+            }),
+            body: JSON.stringify([payload])
+          });
+          if (!res.ok) {
+            const body = await res.text().catch(() => '');
+            throw new Error(`HTTP ${res.status} ${body}`.trim());
+          }
         }
         cfg.lastSyncedAt = new Date().toISOString();
         saveSyncConfig(cfg);
@@ -751,7 +780,7 @@ with check (true);</pre>
       } catch (err) {
         console.warn('Supabase push failed', err);
         updateSyncIndicator('error', `上传失败：${err.message || '请检查网络、URL/Key 或建表 SQL'}`);
-        if (!silent) showToast('云端上传失败，请检查配置或网络', 'warn');
+        if (!silent) showToast('云端上传失败：' + (err.message || '请检查配置'), 'warn');
         return false;
       } finally {
         isSyncBusy = false;
@@ -768,28 +797,43 @@ with check (true);</pre>
       isSyncBusy = true;
       updateSyncIndicator('syncing', '正在检查云端存档...');
       try {
-        const base = normalizeSupabaseUrl(cfg.url);
-        const encoded = encodeURIComponent(cfg.syncCode.trim());
-        const res = await fetch(`${base}/rest/v1/life_os_saves?sync_code=eq.${encoded}&select=state_json,updated_at`, {
-          method: 'GET',
-          headers: buildSupabaseHeaders(cfg.key)
-        });
-        if (!res.ok) {
-          throw new Error(`HTTP ${res.status}`);
+        let row = null;
+        const client = getSupabaseClient(cfg);
+        if (client) {
+          const { data, error } = await client
+            .from('life_os_saves')
+            .select('state_json, updated_at')
+            .eq('sync_code', cfg.syncCode.trim())
+            .maybeSingle();
+          if (error) throw new Error(error.message || JSON.stringify(error));
+          row = data;
+        } else {
+          const base = normalizeSupabaseUrl(cfg.url);
+          const encoded = encodeURIComponent(cfg.syncCode.trim());
+          const res = await fetch(`${base}/rest/v1/life_os_saves?sync_code=eq.${encoded}&select=state_json,updated_at`, {
+            method: 'GET',
+            headers: buildSupabaseHeaders(cfg.key)
+          });
+          if (!res.ok) {
+            const body = await res.text().catch(() => '');
+            throw new Error(`HTTP ${res.status} ${body}`.trim());
+          }
+          const rows = await res.json();
+          row = rows && rows.length ? rows[0] : null;
         }
-        const rows = await res.json();
-        if (!rows || !rows.length || !rows[0].state_json) {
+
+        if (!row || !row.state_json) {
           refreshSyncStatusUI();
           if (!silent) showToast('云端暂无该口令的存档，可先点击上传', 'info');
           return 'empty';
         }
-        const remoteState = rows[0].state_json;
-        const remoteTime = new Date(rows[0].updated_at || remoteState.updatedAt || 0).getTime();
+        const remoteState = row.state_json;
+        const remoteTime = new Date(row.updated_at || remoteState.updatedAt || 0).getTime();
         const localTime = new Date(state.updatedAt || 0).getTime();
 
         if (force || remoteTime > localTime) {
           state = Object.assign(createDefaultState(), remoteState);
-          state.updatedAt = rows[0].updated_at || remoteState.updatedAt || new Date().toISOString();
+          state.updatedAt = row.updated_at || remoteState.updatedAt || new Date().toISOString();
           saveState(true);
           renderAll();
           cfg.lastSyncedAt = new Date().toISOString();
@@ -806,7 +850,7 @@ with check (true);</pre>
       } catch (err) {
         console.warn('Supabase pull failed', err);
         updateSyncIndicator('error', `拉取失败：${err.message || '请检查网络、URL/Key 或建表 SQL'}`);
-        if (!silent) showToast('云端拉取失败，请检查配置或网络', 'warn');
+        if (!silent) showToast('云端拉取失败：' + (err.message || '请检查配置'), 'warn');
         return 'error';
       } finally {
         isSyncBusy = false;
@@ -1631,7 +1675,7 @@ with check (true);</pre>
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
+        navigator.serviceWorker.register('./sw.js?v=1.1').catch(() => {});
       });
     }
   </script>
