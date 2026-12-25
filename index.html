@@ -31,8 +31,8 @@
       transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .tab-btn.active {
-      background: linear-gradient(90deg, rgba(56, 189, 248, 0.2), rgba(129, 140, 248, 0.2));
-      border-color: rgba(56, 189, 248, 0.45);
+      background: linear-gradient(90deg, rgba(56, 189, 248, 0.22), rgba(129, 140, 248, 0.22));
+      border-color: rgba(56, 189, 248, 0.5);
       color: #f8fafc;
     }
     .action-card {
@@ -54,8 +54,10 @@
       transition: transform 0.15s ease;
     }
     .heatmap-cell:hover {
-      transform: scale(1.25);
+      transform: scale(1.22);
     }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
 </head>
 <body class="min-h-screen overflow-x-hidden pb-16">
@@ -67,8 +69,8 @@
           <i data-lucide="compass" class="h-5 w-5 text-white"></i>
         </div>
         <div class="min-w-0">
-          <h1 class="truncate text-base font-bold tracking-tight text-white">Life OS <span class="text-xs font-medium text-sky-400">v1.1</span></h1>
-          <p class="truncate text-[11px] text-slate-400">人生操作系统 · 让每一次努力都可视化</p>
+          <h1 class="truncate text-base font-bold tracking-tight text-white">Life OS <span class="text-xs font-semibold text-sky-400">v2.0</span></h1>
+          <p class="truncate text-[11px] text-slate-400">人生操作系统 · 捕捉 · 专注 · 目标 · 知识 · 复盘</p>
         </div>
       </div>
 
@@ -78,9 +80,9 @@
           <span id="sync-status-label" class="hidden sm:inline">云同步</span>
           <span id="sync-status-dot" class="h-2 w-2 rounded-full bg-slate-500"></span>
         </button>
-        <button id="btn-new-day" class="inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/35 bg-emerald-500/15 px-3 py-1.5 text-xs font-semibold text-emerald-300 transition hover:bg-emerald-500/25">
+        <button id="btn-new-day" class="inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/35 bg-emerald-500/15 px-3 py-1.5 text-xs font-semibold text-emerald-300 transition hover:bg-emerald-500/25" title="手动补满体力与专注（跨天会自动重置）">
           <i data-lucide="sunrise" class="h-3.5 w-3.5"></i>
-          <span class="hidden sm:inline">新的一天（恢复状态）</span>
+          <span class="hidden sm:inline">休息恢复</span>
           <span class="sm:hidden">恢复</span>
         </button>
         <button id="btn-open-profile" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800/80 px-2.5 py-1.5 text-xs font-medium text-slate-200 transition hover:border-slate-500">
@@ -95,24 +97,32 @@
       <button data-tab="dashboard" class="tab-btn active shrink-0 rounded-lg border border-transparent px-3 py-1.5 text-xs font-semibold text-slate-300 transition hover:text-white">
         <span class="inline-flex items-center gap-1.5"><i data-lucide="layout-dashboard" class="h-3.5 w-3.5"></i>总览</span>
       </button>
-      <button data-tab="actions" class="tab-btn shrink-0 rounded-lg border border-transparent px-3 py-1.5 text-xs font-semibold text-slate-300 transition hover:text-white">
-        <span class="inline-flex items-center gap-1.5"><i data-lucide="zap" class="h-3.5 w-3.5"></i>行动大厅</span>
+      <button data-tab="execution" class="tab-btn shrink-0 rounded-lg border border-transparent px-3 py-1.5 text-xs font-semibold text-slate-300 transition hover:text-white">
+        <span class="inline-flex items-center gap-1.5"><i data-lucide="target" class="h-3.5 w-3.5"></i>执行</span>
       </button>
-      <button data-tab="books" class="tab-btn shrink-0 rounded-lg border border-transparent px-3 py-1.5 text-xs font-semibold text-slate-300 transition hover:text-white">
-        <span class="inline-flex items-center gap-1.5"><i data-lucide="book-open" class="h-3.5 w-3.5"></i>书架与成就</span>
+      <button data-tab="goals" class="tab-btn shrink-0 rounded-lg border border-transparent px-3 py-1.5 text-xs font-semibold text-slate-300 transition hover:text-white">
+        <span class="inline-flex items-center gap-1.5"><i data-lucide="calendar-range" class="h-3.5 w-3.5"></i>目标</span>
+      </button>
+      <button data-tab="actions" class="tab-btn shrink-0 rounded-lg border border-transparent px-3 py-1.5 text-xs font-semibold text-slate-300 transition hover:text-white">
+        <span class="inline-flex items-center gap-1.5"><i data-lucide="zap" class="h-3.5 w-3.5"></i>行动</span>
+      </button>
+      <button data-tab="knowledge" class="tab-btn shrink-0 rounded-lg border border-transparent px-3 py-1.5 text-xs font-semibold text-slate-300 transition hover:text-white">
+        <span class="inline-flex items-center gap-1.5"><i data-lucide="book-open" class="h-3.5 w-3.5"></i>知识</span>
+      </button>
+      <button data-tab="review" class="tab-btn shrink-0 rounded-lg border border-transparent px-3 py-1.5 text-xs font-semibold text-slate-300 transition hover:text-white">
+        <span class="inline-flex items-center gap-1.5"><i data-lucide="compass" class="h-3.5 w-3.5"></i>复盘</span>
       </button>
       <button data-tab="timeline" class="tab-btn shrink-0 rounded-lg border border-transparent px-3 py-1.5 text-xs font-semibold text-slate-300 transition hover:text-white">
-        <span class="inline-flex items-center gap-1.5"><i data-lucide="history" class="h-3.5 w-3.5"></i>成长日志</span>
+        <span class="inline-flex items-center gap-1.5"><i data-lucide="history" class="h-3.5 w-3.5"></i>日志</span>
       </button>
     </nav>
   </header>
 
   <!-- Main Content -->
   <main class="mx-auto max-w-6xl space-y-5 px-4 pt-5">
-    <!-- Top Status Banner (always visible) -->
+    <!-- Top Status Banner -->
     <section class="glass-card rounded-2xl p-4 sm:p-5">
       <div class="grid grid-cols-1 gap-5 lg:grid-cols-12 lg:items-center">
-        <!-- Character Level & KPI -->
         <div class="lg:col-span-5 space-y-3">
           <div class="flex items-center justify-between">
             <div>
@@ -128,7 +138,6 @@
             </div>
           </div>
 
-          <!-- Overall XP Bar -->
           <div>
             <div class="mb-1 flex justify-between text-xs">
               <span class="font-medium text-slate-300">总经验 <span id="player-xp-text" class="text-sky-300 font-semibold">0 / 100 XP</span></span>
@@ -141,13 +150,13 @@
 
           <div class="flex flex-wrap gap-3 text-xs text-slate-400">
             <span class="inline-flex items-center gap-1"><i data-lucide="calendar-days" class="h-3.5 w-3.5 text-sky-400"></i>第 <strong id="player-day" class="text-slate-200">1</strong> 天</span>
-            <span class="inline-flex items-center gap-1"><i data-lucide="flame" class="h-3.5 w-3.5 text-orange-400"></i>连续活跃 <strong id="player-streak" class="text-slate-200">0</strong> 天</span>
-            <span class="inline-flex items-center gap-1"><i data-lucide="check-circle-2" class="h-3.5 w-3.5 text-emerald-400"></i>累计行动 <strong id="player-actions-count" class="text-slate-200">0</strong> 次</span>
-            <span class="inline-flex items-center gap-1"><i data-lucide="trophy" class="h-3.5 w-3.5 text-amber-400"></i>综合评分 <strong id="player-score" class="text-slate-200">100</strong></span>
+            <span class="inline-flex items-center gap-1"><i data-lucide="flame" class="h-3.5 w-3.5 text-orange-400"></i>连续 <strong id="player-streak" class="text-slate-200">0</strong> 天</span>
+            <span class="inline-flex items-center gap-1"><i data-lucide="timer" class="h-3.5 w-3.5 text-rose-400"></i>番茄 <strong id="player-pomo-count" class="text-slate-200">0</strong> 个</span>
+            <span class="inline-flex items-center gap-1"><i data-lucide="check-circle-2" class="h-3.5 w-3.5 text-emerald-400"></i>行动 <strong id="player-actions-count" class="text-slate-200">0</strong> 次</span>
+            <span class="inline-flex items-center gap-1"><i data-lucide="trophy" class="h-3.5 w-3.5 text-amber-400"></i>评分 <strong id="player-score" class="text-slate-200">100</strong></span>
           </div>
         </div>
 
-        <!-- 3 Vital Resource Bars -->
         <div class="lg:col-span-7 grid grid-cols-1 gap-3 sm:grid-cols-3">
           <div class="rounded-xl border border-slate-800 bg-slate-900/70 p-3">
             <div class="mb-1.5 flex items-center justify-between text-xs">
@@ -168,7 +177,7 @@
             <div class="h-2.5 w-full overflow-hidden rounded-full bg-slate-800">
               <div id="bar-focus" class="stat-bar-fill h-full rounded-full bg-gradient-to-r from-sky-500 to-indigo-400" style="width: 100%"></div>
             </div>
-            <p class="mt-1.5 text-[11px] text-slate-400">阅读、学习与规划消耗</p>
+            <p class="mt-1.5 text-[11px] text-slate-400">阅读、学习与番茄钟消耗</p>
           </div>
 
           <div class="rounded-xl border border-slate-800 bg-slate-900/70 p-3">
@@ -187,8 +196,46 @@
 
     <!-- VIEW: DASHBOARD -->
     <section id="view-dashboard" class="space-y-5">
+      <!-- OS Pulse Mini Row -->
+      <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <button data-goto="execution" class="glass-card rounded-xl p-3 text-left transition hover:border-sky-500/40">
+          <div class="flex items-center justify-between text-[11px] text-slate-400">
+            <span>今日封闭清单</span>
+            <i data-lucide="list-checks" class="h-3.5 w-3.5 text-sky-400"></i>
+          </div>
+          <div id="kpi-today-tasks" class="mt-1 text-lg font-extrabold text-white">0 / 0</div>
+          <div id="kpi-inbox-count" class="text-[11px] text-slate-400">收件箱待整理 0 项</div>
+        </button>
+
+        <button data-goto="goals" class="glass-card rounded-xl p-3 text-left transition hover:border-indigo-500/40">
+          <div class="flex items-center justify-between text-[11px] text-slate-400">
+            <span>12 周冲刺得分</span>
+            <i data-lucide="calendar-range" class="h-3.5 w-3.5 text-indigo-400"></i>
+          </div>
+          <div id="kpi-season-score" class="mt-1 text-lg font-extrabold text-white">0 / 0</div>
+          <div id="kpi-goals-count" class="text-[11px] text-slate-400">聚焦 0 个核心目标</div>
+        </button>
+
+        <button data-goto="knowledge" class="glass-card rounded-xl p-3 text-left transition hover:border-emerald-500/40">
+          <div class="flex items-center justify-between text-[11px] text-slate-400">
+            <span>知识卡片盒</span>
+            <i data-lucide="layers" class="h-3.5 w-3.5 text-emerald-400"></i>
+          </div>
+          <div id="kpi-notes-count" class="mt-1 text-lg font-extrabold text-white">0 条</div>
+          <div id="kpi-books-done" class="text-[11px] text-slate-400">已读完 0 本书</div>
+        </button>
+
+        <button data-goto="review" class="glass-card rounded-xl p-3 text-left transition hover:border-pink-500/40">
+          <div class="flex items-center justify-between text-[11px] text-slate-400">
+            <span>最低能量槽</span>
+            <i data-lucide="heart-pulse" class="h-3.5 w-3.5 text-pink-400"></i>
+          </div>
+          <div id="kpi-low-energy" class="mt-1 text-lg font-extrabold text-white">待审计</div>
+          <div id="kpi-reviews-count" class="text-[11px] text-slate-400">已沉淀 0 篇复盘</div>
+        </button>
+      </div>
+
       <div class="grid grid-cols-1 gap-5 lg:grid-cols-12">
-        <!-- Radar Chart -->
         <div class="glass-card rounded-2xl p-4 sm:p-5 lg:col-span-5">
           <div class="mb-3 flex items-center justify-between">
             <div>
@@ -202,7 +249,6 @@
           </div>
         </div>
 
-        <!-- 5 Attribute Bars -->
         <div class="glass-card rounded-2xl p-4 sm:p-5 lg:col-span-7 flex flex-col justify-between">
           <div>
             <div class="mb-4 flex items-center justify-between">
@@ -215,11 +261,10 @@
             <div id="attributes-list" class="space-y-3.5"></div>
           </div>
 
-          <!-- 7-Day Growth Chart -->
           <div class="mt-5 border-t border-slate-800/80 pt-4">
             <div class="mb-2 flex items-center justify-between">
               <h4 class="text-xs font-bold text-slate-200">近 7 天经验产出趋势</h4>
-              <span id="weekly-xp-total" class="text-[11px] font-semibold text-sky-400">本周累计 0 XP</span>
+              <span id="weekly-xp-total" class="text-[11px] font-semibold text-sky-400">近 7 天累计 0 XP</span>
             </div>
             <div class="relative h-40 w-full">
               <canvas id="trendChart"></canvas>
@@ -228,7 +273,6 @@
         </div>
       </div>
 
-      <!-- Quick Actions -->
       <section class="glass-card rounded-2xl p-4 sm:p-5">
         <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
           <div>
@@ -243,61 +287,237 @@
       </section>
     </section>
 
+    <!-- VIEW: EXECUTION (One Inbox + Closed Daily List + Pomodoro) -->
+    <section id="view-execution" class="hidden space-y-5">
+      <div class="grid grid-cols-1 gap-5 lg:grid-cols-12">
+        <!-- Pomodoro Timer -->
+        <div class="glass-card rounded-2xl p-5 lg:col-span-4 flex flex-col items-center justify-between text-center">
+          <div class="w-full">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-white inline-flex items-center gap-1.5"><i data-lucide="timer" class="h-4 w-4 text-rose-400"></i>番茄专注钟</h3>
+              <span id="pomo-today-badge" class="rounded-md bg-rose-500/15 border border-rose-500/30 px-2 py-0.5 text-[11px] font-semibold text-rose-300">今日 0 个</span>
+            </div>
+            <p id="pomo-active-task" class="mt-2 truncate rounded-lg bg-slate-900/80 border border-slate-800 px-3 py-1.5 text-xs text-slate-300">未绑定任务（自由专注）</p>
+          </div>
+
+          <div class="my-6">
+            <div id="pomo-display" class="text-5xl font-extrabold tracking-tight text-white tabular-nums">25:00</div>
+            <p id="pomo-mode-label" class="mt-1 text-xs text-slate-400">专注模式 · 完成奖励 +25 XP & +20 事业</p>
+          </div>
+
+          <div class="w-full space-y-2.5">
+            <div class="flex justify-center gap-1.5 text-[11px]">
+              <button data-pomo-preset="25" class="rounded-md border border-slate-700 bg-slate-800 px-2.5 py-1 text-slate-200 hover:border-sky-500">25分</button>
+              <button data-pomo-preset="45" class="rounded-md border border-slate-700 bg-slate-800 px-2.5 py-1 text-slate-200 hover:border-sky-500">45分</button>
+              <button data-pomo-preset="5" class="rounded-md border border-slate-700 bg-slate-800 px-2.5 py-1 text-emerald-300 hover:border-emerald-500">休息5分</button>
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+              <button id="btn-pomo-toggle" class="col-span-2 rounded-lg bg-rose-600 py-2 text-xs font-semibold text-white transition hover:bg-rose-500">开始专注</button>
+              <button id="btn-pomo-reset" class="rounded-lg border border-slate-700 bg-slate-800 py-2 text-xs font-semibold text-slate-200 hover:border-slate-500">重置</button>
+            </div>
+            <button id="btn-pomo-finish-now" class="w-full rounded-lg border border-emerald-500/35 bg-emerald-500/10 py-1.5 text-[11px] font-semibold text-emerald-300 hover:bg-emerald-500/20">已完成？立即结算这个番茄钟</button>
+          </div>
+        </div>
+
+        <!-- Closed Daily List + One Inbox -->
+        <div class="lg:col-span-8 space-y-5">
+          <!-- Closed Daily List (Hard Cap 5) -->
+          <div class="glass-card rounded-2xl p-4 sm:p-5">
+            <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-bold text-white inline-flex items-center gap-1.5"><i data-lucide="shield-check" class="h-4 w-4 text-emerald-400"></i>今日封闭清单（最多 5 件）</h3>
+                <p class="text-[11px] text-slate-400">封单后专注完成这几件；临时想到的事先进下方收件箱</p>
+              </div>
+              <span id="closed-list-cap" class="rounded-full bg-slate-800 px-2.5 py-0.5 text-xs font-semibold text-sky-300">0 / 5</span>
+            </div>
+            <div id="today-tasks-list" class="space-y-2"></div>
+          </div>
+
+          <!-- One Inbox -->
+          <div class="glass-card rounded-2xl p-4 sm:p-5">
+            <div class="mb-3">
+              <h3 class="text-sm font-bold text-white inline-flex items-center gap-1.5"><i data-lucide="inbox" class="h-4 w-4 text-sky-400"></i>单一收件箱 One Inbox</h3>
+              <p class="text-[11px] text-slate-400">清空大脑：所有杂念、待办、灵感统统先丢这里</p>
+            </div>
+            <form id="form-add-inbox" class="mb-3 flex gap-2">
+              <input id="input-inbox-title" required placeholder="脑子里想到什么？立刻记下来..." class="flex-1 rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-white outline-none focus:border-sky-500" />
+              <select id="input-inbox-attr" class="hidden sm:block rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-2 text-xs text-slate-200 outline-none">
+                <option value="career">事业</option>
+                <option value="knowledge">知识</option>
+                <option value="wealth">财富</option>
+                <option value="vitality">体魄</option>
+                <option value="mind">心境</option>
+              </select>
+              <button type="submit" class="shrink-0 rounded-lg bg-sky-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-sky-500">捕获</button>
+            </form>
+            <div id="inbox-list" class="space-y-2 max-h-64 overflow-y-auto pr-1"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW: GOALS (12-Week Season & OKR) -->
+    <section id="view-goals" class="hidden space-y-5">
+      <div class="glass-card rounded-2xl p-4 sm:p-5">
+        <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 class="text-base font-bold text-white">12 周冲刺目标（最多聚焦 3 个）</h3>
+            <p class="text-xs text-slate-400">一年太长、一周太短；每 12 周聚焦 1～3 个核心结果，每周有行动就点亮 1 格</p>
+          </div>
+          <button id="btn-open-add-goal" class="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-indigo-500">
+            <i data-lucide="plus-circle" class="h-4 w-4"></i>新增季度目标
+          </button>
+        </div>
+        <div id="goals-list" class="space-y-4"></div>
+      </div>
+    </section>
+
     <!-- VIEW: ACTIONS -->
     <section id="view-actions" class="hidden space-y-5">
       <div class="glass-card rounded-2xl p-4 sm:p-5">
         <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
           <div>
             <h3 class="text-base font-bold text-white">行动大厅</h3>
-            <p class="text-xs text-slate-400">把现实里的努力拆解成一个个可点击、有正反馈的行动卡</p>
+            <p class="text-xs text-slate-400">把现实里的日常习惯拆解成可点击、有正反馈的行动卡</p>
           </div>
           <button id="btn-open-add-action-2" class="inline-flex items-center gap-1.5 rounded-lg bg-sky-600 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-sky-500">
             <i data-lucide="plus-circle" class="h-4 w-4"></i>新建行动
           </button>
         </div>
-
-        <!-- Category Filters -->
         <div id="action-filters" class="mb-4 flex flex-wrap gap-2"></div>
-
-        <!-- Actions Grid -->
         <div id="all-actions-grid" class="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3"></div>
       </div>
     </section>
 
-    <!-- VIEW: BOOKS & ACHIEVEMENTS -->
-    <section id="view-books" class="hidden space-y-5">
+    <!-- VIEW: KNOWLEDGE (Books + Zettelkasten Card Box + Achievements) -->
+    <section id="view-knowledge" class="hidden space-y-5">
       <div class="grid grid-cols-1 gap-5 lg:grid-cols-12">
-        <!-- Reading Tracker -->
+        <!-- Card Box Notes -->
         <div class="glass-card rounded-2xl p-4 sm:p-5 lg:col-span-7">
-          <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+          <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h3 class="text-base font-bold text-white">书架追踪</h3>
-              <p class="text-xs text-slate-400">推进阅读页数自动加知识，读完一本书解锁大额奖励</p>
+              <h3 class="text-base font-bold text-white">知识卡片盒（Zettelkasten）</h3>
+              <p class="text-xs text-slate-400">记录闪念、文献、永久与项目笔记，沉淀属于你的认知复利</p>
             </div>
-            <button id="btn-open-add-book" class="inline-flex items-center gap-1.5 rounded-lg bg-indigo-500/20 border border-indigo-500/35 px-3 py-1.5 text-xs font-semibold text-indigo-300 transition hover:bg-indigo-500/30">
-              <i data-lucide="book-plus" class="h-3.5 w-3.5"></i>添加书籍
+            <button id="btn-open-add-note" class="inline-flex items-center gap-1.5 rounded-lg bg-sky-500/20 border border-sky-500/35 px-3 py-1.5 text-xs font-semibold text-sky-300 hover:bg-sky-500/30">
+              <i data-lucide="file-plus-2" class="h-3.5 w-3.5"></i>写卡片
             </button>
           </div>
-          <div id="books-list" class="space-y-3.5"></div>
+          <div id="note-filters" class="mb-3 flex flex-wrap gap-1.5"></div>
+          <div id="notes-list" class="space-y-2.5 max-h-[380px] overflow-y-auto pr-1"></div>
         </div>
 
-        <!-- Achievements -->
+        <!-- Reading Tracker -->
         <div class="glass-card rounded-2xl p-4 sm:p-5 lg:col-span-5">
-          <div class="mb-4 flex items-center justify-between">
+          <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h3 class="text-base font-bold text-white">人生里程碑</h3>
-              <p class="text-xs text-slate-400">达成条件自动点亮徽章</p>
+              <h3 class="text-base font-bold text-white">书架追踪</h3>
+              <p class="text-xs text-slate-400">推进页数加知识，读完解锁大额奖励</p>
             </div>
-            <span id="achievements-count" class="rounded-full bg-amber-500/20 px-2.5 py-0.5 text-xs font-semibold text-amber-300">0 / 6</span>
+            <button id="btn-open-add-book" class="inline-flex items-center gap-1.5 rounded-lg bg-indigo-500/20 border border-indigo-500/35 px-3 py-1.5 text-xs font-semibold text-indigo-300 hover:bg-indigo-500/30">
+              <i data-lucide="book-plus" class="h-3.5 w-3.5"></i>加书
+            </button>
           </div>
-          <div id="achievements-grid" class="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-1"></div>
+          <div id="books-list" class="space-y-3"></div>
         </div>
+      </div>
+
+      <!-- Achievements -->
+      <div class="glass-card rounded-2xl p-4 sm:p-5">
+        <div class="mb-3 flex items-center justify-between">
+          <div>
+            <h3 class="text-sm font-bold text-white">人生里程碑 / 成就徽章</h3>
+            <p class="text-[11px] text-slate-400">达成条件自动点亮并庆祝</p>
+          </div>
+          <span id="achievements-count" class="rounded-full bg-amber-500/20 px-2.5 py-0.5 text-xs font-semibold text-amber-300">0 / 8</span>
+        </div>
+        <div id="achievements-grid" class="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4"></div>
+      </div>
+    </section>
+
+    <!-- VIEW: REVIEW (4-Energy Audit + GRAI Review) -->
+    <section id="view-review" class="hidden space-y-5">
+      <div class="grid grid-cols-1 gap-5 lg:grid-cols-12">
+        <!-- 4-Energy Audit -->
+        <div class="glass-card rounded-2xl p-4 sm:p-5 lg:col-span-5">
+          <div class="mb-3">
+            <h3 class="text-base font-bold text-white">四维能量审计</h3>
+            <p class="text-xs text-slate-400">找出最空的那一个能量槽，本周为它设计一个小恢复仪式</p>
+          </div>
+          <form id="form-energy-audit" class="space-y-3 text-xs">
+            <div>
+              <div class="mb-1 flex justify-between"><span class="text-slate-200">身体能量 Physical</span><strong id="val-ea-physical" class="text-orange-300">7</strong></div>
+              <input name="physical" type="range" min="1" max="10" value="7" class="w-full accent-orange-400" />
+            </div>
+            <div>
+              <div class="mb-1 flex justify-between"><span class="text-slate-200">情绪能量 Emotional</span><strong id="val-ea-emotional" class="text-pink-300">7</strong></div>
+              <input name="emotional" type="range" min="1" max="10" value="7" class="w-full accent-pink-400" />
+            </div>
+            <div>
+              <div class="mb-1 flex justify-between"><span class="text-slate-200">心智能量 Mental</span><strong id="val-ea-mental" class="text-sky-300">7</strong></div>
+              <input name="mental" type="range" min="1" max="10" value="7" class="w-full accent-sky-400" />
+            </div>
+            <div>
+              <div class="mb-1 flex justify-between"><span class="text-slate-200">精神能量 Spiritual</span><strong id="val-ea-spiritual" class="text-indigo-300">7</strong></div>
+              <input name="spiritual" type="range" min="1" max="10" value="7" class="w-full accent-indigo-400" />
+            </div>
+            <div>
+              <label class="mb-1 block text-slate-300">本周恢复仪式（针对最低项）</label>
+              <input name="ritual" placeholder="例如：周日散步 20 分钟 / 晚上提前放下手机" class="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-white outline-none focus:border-pink-500" />
+            </div>
+            <button type="submit" class="w-full rounded-lg bg-pink-600 py-2 text-xs font-semibold text-white hover:bg-pink-500">保存能量审计 (+15 心境)</button>
+          </form>
+        </div>
+
+        <!-- GRAI Review -->
+        <div class="glass-card rounded-2xl p-4 sm:p-5 lg:col-span-7">
+          <div class="mb-3">
+            <h3 class="text-base font-bold text-white">GRAI 复盘记录</h3>
+            <p class="text-xs text-slate-400">每次复盘都是在给你的个人操作系统升级</p>
+          </div>
+          <form id="form-grai-review" class="space-y-3 text-xs">
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div>
+                <label class="mb-1 block text-slate-300">复盘周期</label>
+                <select name="period" class="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-white outline-none focus:border-sky-500">
+                  <option value="每日复盘">每日复盘</option>
+                  <option value="每周复盘">每周复盘</option>
+                  <option value="月度复盘">月度复盘</option>
+                  <option value="项目复盘">项目复盘</option>
+                </select>
+              </div>
+              <div>
+                <label class="mb-1 block text-slate-300">G · 回顾目标 (Goal)</label>
+                <input name="goal" required placeholder="原本计划达成什么？" class="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-white outline-none focus:border-sky-500" />
+              </div>
+            </div>
+            <div>
+              <label class="mb-1 block text-slate-300">R · 评估结果 (Result)</label>
+              <textarea name="result" rows="2" required placeholder="实际完成了多少？" class="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-white outline-none focus:border-sky-500"></textarea>
+            </div>
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div>
+                <label class="mb-1 block text-slate-300">A · 分析原因 (Analysis)</label>
+                <textarea name="analysis" rows="2" placeholder="做得好/没做好的核心原因？" class="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-white outline-none focus:border-sky-500"></textarea>
+              </div>
+              <div>
+                <label class="mb-1 block text-slate-300">I · 下一步规律 (Insight)</label>
+                <textarea name="insight" rows="2" placeholder="下一次只改 1 件事，改什么？" class="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-white outline-none focus:border-sky-500"></textarea>
+              </div>
+            </div>
+            <button type="submit" class="w-full rounded-lg bg-sky-600 py-2 text-xs font-semibold text-white hover:bg-sky-500">提交复盘 (+20 心境 · +25 XP)</button>
+          </form>
+        </div>
+      </div>
+
+      <div class="glass-card rounded-2xl p-4 sm:p-5">
+        <h3 class="mb-3 text-sm font-bold text-white">历史复盘档案</h3>
+        <div id="reviews-list" class="space-y-2.5 max-h-96 overflow-y-auto pr-1"></div>
       </div>
     </section>
 
     <!-- VIEW: TIMELINE -->
     <section id="view-timeline" class="hidden space-y-5">
-      <!-- Heatmap -->
       <div class="glass-card rounded-2xl p-4 sm:p-5">
         <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
           <div>
@@ -317,12 +537,11 @@
         <div id="heatmap-grid" class="grid grid-cols-7 gap-2 sm:grid-cols-14"></div>
       </div>
 
-      <!-- Log List & Backup -->
       <div class="glass-card rounded-2xl p-4 sm:p-5">
         <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
           <div>
             <h3 class="text-base font-bold text-white">成长时间轴</h3>
-            <p class="text-xs text-slate-400">自动保存在当前浏览器本地</p>
+            <p class="text-xs text-slate-400">自动保存在本地，配置云同步后多端自动互通</p>
           </div>
           <div class="flex flex-wrap gap-2">
             <button id="btn-export-json" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs font-medium text-slate-200 hover:border-slate-500">
@@ -367,38 +586,81 @@
           </div>
           <div>
             <label class="mb-1 block text-slate-300">时长标签</label>
-            <input name="duration" value="30m" placeholder="例如：30m" class="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white outline-none focus:border-sky-500" />
+            <input name="duration" value="30m" class="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white outline-none focus:border-sky-500" />
           </div>
         </div>
         <div class="grid grid-cols-3 gap-2.5">
-          <div>
-            <label class="mb-1 block text-slate-300">属性收益</label>
-            <input name="attrGain" type="number" min="5" max="200" value="20" class="w-full rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-2 text-sm text-white outline-none focus:border-sky-500" />
-          </div>
-          <div>
-            <label class="mb-1 block text-slate-300">总经验 XP</label>
-            <input name="xp" type="number" min="5" max="300" value="18" class="w-full rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-2 text-sm text-white outline-none focus:border-sky-500" />
-          </div>
-          <div>
-            <label class="mb-1 block text-slate-300">资产 ¥</label>
-            <input name="cash" type="number" min="0" max="100000" value="0" class="w-full rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-2 text-sm text-white outline-none focus:border-sky-500" />
-          </div>
+          <div><label class="mb-1 block text-slate-300">属性收益</label><input name="attrGain" type="number" min="5" max="200" value="20" class="w-full rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-2 text-sm text-white outline-none focus:border-sky-500" /></div>
+          <div><label class="mb-1 block text-slate-300">总经验 XP</label><input name="xp" type="number" min="5" max="300" value="18" class="w-full rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-2 text-sm text-white outline-none focus:border-sky-500" /></div>
+          <div><label class="mb-1 block text-slate-300">资产 ¥</label><input name="cash" type="number" min="0" max="100000" value="0" class="w-full rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-2 text-sm text-white outline-none focus:border-sky-500" /></div>
         </div>
         <div class="grid grid-cols-3 gap-2.5">
-          <div>
-            <label class="mb-1 block text-slate-300">体力变化</label>
-            <input name="energyDelta" type="number" value="-15" class="w-full rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-2 text-sm text-white outline-none focus:border-sky-500" />
-          </div>
-          <div>
-            <label class="mb-1 block text-slate-300">专注变化</label>
-            <input name="focusDelta" type="number" value="-10" class="w-full rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-2 text-sm text-white outline-none focus:border-sky-500" />
-          </div>
-          <div>
-            <label class="mb-1 block text-slate-300">状态变化</label>
-            <input name="moodDelta" type="number" value="4" class="w-full rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-2 text-sm text-white outline-none focus:border-sky-500" />
-          </div>
+          <div><label class="mb-1 block text-slate-300">体力变化</label><input name="energyDelta" type="number" value="-15" class="w-full rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-2 text-sm text-white outline-none focus:border-sky-500" /></div>
+          <div><label class="mb-1 block text-slate-300">专注变化</label><input name="focusDelta" type="number" value="-10" class="w-full rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-2 text-sm text-white outline-none focus:border-sky-500" /></div>
+          <div><label class="mb-1 block text-slate-300">状态变化</label><input name="moodDelta" type="number" value="4" class="w-full rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-2 text-sm text-white outline-none focus:border-sky-500" /></div>
         </div>
-        <button type="submit" class="mt-2 w-full rounded-lg bg-sky-600 py-2.5 text-sm font-semibold text-white transition hover:bg-sky-500">添加到行动大厅</button>
+        <button type="submit" class="mt-2 w-full rounded-lg bg-sky-600 py-2.5 text-sm font-semibold text-white hover:bg-sky-500">添加到行动大厅</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Add Goal -->
+  <div id="modal-goal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 p-4 backdrop-blur-sm">
+    <div class="glass-card w-full max-w-md rounded-2xl p-5">
+      <div class="mb-4 flex items-center justify-between">
+        <h3 class="text-base font-bold text-white">新增 12 周核心目标</h3>
+        <button data-close="modal-goal" class="rounded-lg p-1 text-slate-400 hover:bg-slate-800 hover:text-white"><i data-lucide="x" class="h-4 w-4"></i></button>
+      </div>
+      <form id="form-add-goal" class="space-y-3 text-xs">
+        <div>
+          <label class="mb-1 block text-slate-300">核心目标（Objective）</label>
+          <input name="title" required placeholder="例如：12 周内读完 6 本非虚构经典" class="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white outline-none focus:border-indigo-500" />
+        </div>
+        <div>
+          <label class="mb-1 block text-slate-300">关键验收标准（Key Result）</label>
+          <input name="kr" placeholder="例如：每周阅读 ≥3 小时并写 1 条永久笔记" class="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white outline-none focus:border-indigo-500" />
+        </div>
+        <div>
+          <label class="mb-1 block text-slate-300">关联维度</label>
+          <select name="attr" class="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white outline-none focus:border-indigo-500">
+            <option value="knowledge">知识 Knowledge</option>
+            <option value="career">事业 Career</option>
+            <option value="wealth">财富 Wealth</option>
+            <option value="vitality">体魄 Vitality</option>
+            <option value="mind">心境 Mind</option>
+          </select>
+        </div>
+        <button type="submit" class="w-full rounded-lg bg-indigo-600 py-2.5 text-sm font-semibold text-white hover:bg-indigo-500">开启 12 周冲刺</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Add Knowledge Note -->
+  <div id="modal-note" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 p-4 backdrop-blur-sm">
+    <div class="glass-card w-full max-w-md rounded-2xl p-5">
+      <div class="mb-4 flex items-center justify-between">
+        <h3 class="text-base font-bold text-white">新增知识卡片</h3>
+        <button data-close="modal-note" class="rounded-lg p-1 text-slate-400 hover:bg-slate-800 hover:text-white"><i data-lucide="x" class="h-4 w-4"></i></button>
+      </div>
+      <form id="form-add-note" class="space-y-3 text-xs">
+        <div>
+          <label class="mb-1 block text-slate-300">卡片类型</label>
+          <select name="type" class="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white outline-none focus:border-sky-500">
+            <option value="fleeting">闪念笔记（随时灵感）</option>
+            <option value="literature">文献笔记（读书/课程摘录）</option>
+            <option value="permanent">永久笔记（内化后的观点）</option>
+            <option value="project">项目笔记（推进中资料）</option>
+          </select>
+        </div>
+        <div>
+          <label class="mb-1 block text-slate-300">标题</label>
+          <input name="title" required placeholder="用一句话概括这张卡片" class="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white outline-none focus:border-sky-500" />
+        </div>
+        <div>
+          <label class="mb-1 block text-slate-300">内容</label>
+          <textarea name="body" rows="4" required placeholder="用自己的话写下来（费曼学习法）..." class="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white outline-none focus:border-sky-500"></textarea>
+        </div>
+        <button type="submit" class="w-full rounded-lg bg-sky-600 py-2.5 text-sm font-semibold text-white hover:bg-sky-500">存入卡片盒 (+知识 XP)</button>
       </form>
     </div>
   </div>
@@ -416,16 +678,10 @@
           <input name="title" required placeholder="例如：深度工作" class="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white outline-none focus:border-indigo-500" />
         </div>
         <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="mb-1 block text-slate-300">作者（选填）</label>
-            <input name="author" placeholder="例如：卡尔·纽波特" class="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white outline-none focus:border-indigo-500" />
-          </div>
-          <div>
-            <label class="mb-1 block text-slate-300">总页数</label>
-            <input name="totalPages" type="number" min="10" max="3000" value="300" required class="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white outline-none focus:border-indigo-500" />
-          </div>
+          <div><label class="mb-1 block text-slate-300">作者（选填）</label><input name="author" placeholder="卡尔·纽波特" class="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white outline-none focus:border-indigo-500" /></div>
+          <div><label class="mb-1 block text-slate-300">总页数</label><input name="totalPages" type="number" min="10" max="3000" value="300" required class="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white outline-none focus:border-indigo-500" /></div>
         </div>
-        <button type="submit" class="mt-2 w-full rounded-lg bg-indigo-600 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-500">上架并开始追踪</button>
+        <button type="submit" class="mt-2 w-full rounded-lg bg-indigo-600 py-2.5 text-sm font-semibold text-white hover:bg-indigo-500">上架并开始追踪</button>
       </form>
     </div>
   </div>
@@ -442,7 +698,7 @@
           <label class="mb-1 block text-slate-300">你的昵称</label>
           <input id="input-profile-name" required class="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white outline-none focus:border-sky-500" />
         </div>
-        <button type="submit" class="w-full rounded-lg bg-sky-600 py-2 text-sm font-semibold text-white transition hover:bg-sky-500">保存设定</button>
+        <button type="submit" class="w-full rounded-lg bg-sky-600 py-2 text-sm font-semibold text-white hover:bg-sky-500">保存设定</button>
       </form>
     </div>
   </div>
@@ -471,8 +727,8 @@
           <input id="input-sync-url" type="url" placeholder="https://xxxxxxxx.supabase.co" class="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white outline-none focus:border-sky-500" />
         </div>
         <div>
-          <label class="mb-1 block text-slate-300">Supabase Anon Public Key</label>
-          <input id="input-sync-key" type="password" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." class="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white outline-none focus:border-sky-500" />
+          <label class="mb-1 block text-slate-300">Supabase Anon / Publishable Key</label>
+          <input id="input-sync-key" type="password" placeholder="sb_publishable_... 或 eyJ..." class="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white outline-none focus:border-sky-500" />
         </div>
         <div>
           <label class="mb-1 block text-slate-300">同步口令（Sync Code，两台手机保持一致）</label>
@@ -487,25 +743,30 @@
         </label>
 
         <div class="grid grid-cols-1 gap-2 pt-1 sm:grid-cols-3">
-          <button type="submit" class="rounded-lg bg-sky-600 px-3 py-2 text-xs font-semibold text-white transition hover:bg-sky-500">保存并同步</button>
-          <button type="button" id="btn-sync-push" class="rounded-lg border border-emerald-500/40 bg-emerald-500/15 px-3 py-2 text-xs font-semibold text-emerald-300 transition hover:bg-emerald-500/25">强制上传覆盖云端</button>
-          <button type="button" id="btn-sync-pull" class="rounded-lg border border-indigo-500/40 bg-indigo-500/15 px-3 py-2 text-xs font-semibold text-indigo-300 transition hover:bg-indigo-500/25">强制拉取覆盖本地</button>
+          <button type="submit" class="rounded-lg bg-sky-600 px-3 py-2 text-xs font-semibold text-white hover:bg-sky-500">保存并同步</button>
+          <button type="button" id="btn-sync-push" class="rounded-lg border border-emerald-500/40 bg-emerald-500/15 px-3 py-2 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/25">强制上传覆盖云端</button>
+          <button type="button" id="btn-sync-pull" class="rounded-lg border border-indigo-500/40 bg-indigo-500/15 px-3 py-2 text-xs font-semibold text-indigo-300 hover:bg-indigo-500/25">强制拉取覆盖本地</button>
         </div>
       </form>
 
       <details class="mt-4 rounded-xl border border-slate-800 bg-slate-900/60 p-3 text-xs">
-        <summary class="cursor-pointer font-semibold text-slate-200">首次使用：查看建表 SQL</summary>
+        <summary class="cursor-pointer font-semibold text-slate-200">首次使用：查看建表与授权 SQL</summary>
         <pre id="supabase-sql-block" class="mt-2 overflow-x-auto rounded-lg bg-slate-950 p-2.5 text-[11px] leading-relaxed text-emerald-300">create table if not exists public.life_os_saves (
   sync_code text primary key,
   state_json jsonb not null,
   updated_at timestamptz not null default now()
 );
 
+grant usage on schema public to anon, authenticated;
+grant select, insert, update, delete on table public.life_os_saves to anon, authenticated;
+
 alter table public.life_os_saves enable row level security;
 
+drop policy if exists "life_os_sync_access" on public.life_os_saves;
 create policy "life_os_sync_access"
 on public.life_os_saves
 for all
+to anon, authenticated
 using (true)
 with check (true);</pre>
         <button type="button" id="btn-copy-sql" class="mt-2 inline-flex items-center gap-1.5 rounded-md border border-slate-700 bg-slate-800 px-2.5 py-1 text-[11px] font-medium text-slate-200 hover:border-sky-500">
@@ -529,6 +790,14 @@ with check (true);</pre>
     let syncPushTimer = null;
     let syncPollTimer = null;
     let isSyncBusy = false;
+    let sbClient = null;
+    let sbClientSig = '';
+
+    let pomoInterval = null;
+    let pomoSecondsLeft = 25 * 60;
+    let pomoTotalMinutes = 25;
+    let pomoRunning = false;
+    let pomoTaskId = null;
 
     const ATTR_META = {
       knowledge: { label: '知识', en: 'Knowledge', color: '#38bdf8', bar: 'from-sky-500 to-cyan-400', icon: 'book-open' },
@@ -536,6 +805,13 @@ with check (true);</pre>
       wealth:    { label: '财富', en: 'Wealth',    color: '#34d399', bar: 'from-emerald-500 to-teal-400', icon: 'coins' },
       vitality:  { label: '体魄', en: 'Vitality',  color: '#fb923c', bar: 'from-orange-500 to-amber-400', icon: 'dumbbell' },
       mind:      { label: '心境', en: 'Mind',      color: '#f472b6', bar: 'from-pink-500 to-rose-400', icon: 'sparkles' }
+    };
+
+    const NOTE_TYPES = {
+      fleeting:   { label: '闪念', badge: 'bg-amber-500/20 text-amber-300 border-amber-500/30', xp: 10 },
+      literature: { label: '文献', badge: 'bg-sky-500/20 text-sky-300 border-sky-500/30', xp: 18 },
+      permanent:  { label: '永久', badge: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30', xp: 28 },
+      project:    { label: '项目', badge: 'bg-indigo-500/20 text-indigo-300 border-indigo-500/30', xp: 16 }
     };
 
     const TITLES = [
@@ -560,8 +836,10 @@ with check (true);</pre>
       { id: 'first_step', title: '初露锋芒', desc: '完成人生系统第 1 次行动', icon: 'flag', check: s => s.logs.length >= 1 },
       { id: 'ten_actions', title: '步入正轨', desc: '累计记录 10 次行动', icon: 'repeat', check: s => s.logs.length >= 10 },
       { id: 'book_worm', title: '破卷而出', desc: '读完至少 1 本书', icon: 'book-check', check: s => s.books.some(b => b.readPages >= b.totalPages) },
+      { id: 'pomo_5', title: '心流启动', desc: '完成 5 个番茄专注钟', icon: 'timer', check: s => (s.pomodoros || 0) >= 5 },
+      { id: 'note_3', title: '第二大脑', desc: '沉淀至少 3 张知识卡片', icon: 'layers', check: s => (s.notes || []).length >= 3 },
+      { id: 'review_1', title: '自我迭代', desc: '完成第 1 篇 GRAI 复盘', icon: 'compass', check: s => (s.reviews || []).length >= 1 },
       { id: 'rich_1000', title: '第一桶金', desc: '累计资产达到 ¥1,000', icon: 'wallet', check: s => s.player.cash >= 1000 },
-      { id: 'level_3', title: '稳步进阶', desc: '角色总等级达到 Lv.3', icon: 'award', check: s => s.player.level >= 3 },
       { id: 'balanced', title: '全能发展', desc: '五大核心维度均达到 Lv.2', icon: 'crown', check: s => Object.values(s.attrs).every(xp => calcAttrLevel(xp) >= 2) }
     ];
 
@@ -581,29 +859,48 @@ with check (true);</pre>
           day: 1,
           streak: 0,
           lastActiveDate: null,
+          lastResetDate: todayKey(),
           energy: 100,
           focus: 100,
           mood: 85
         },
-        attrs: {
-          knowledge: 0,
-          career: 0,
-          wealth: 0,
-          vitality: 0,
-          mind: 0
-        },
+        attrs: { knowledge: 0, career: 0, wealth: 0, vitality: 0, mind: 0 },
         actions: JSON.parse(JSON.stringify(DEFAULT_ACTIONS)),
-        books: [
-          { id: 'book-1', title: '原子习惯', author: '詹姆斯·克利尔', readPages: 0, totalPages: 320, rewarded: false }
-        ],
+        books: [{ id: 'book-1', title: '原子习惯', author: '詹姆斯·克利尔', readPages: 0, totalPages: 320, rewarded: false }],
+        inbox: [],
+        todayTasks: [],
+        pomodoros: 0,
+        dailyPomodoros: {},
+        goals: [],
+        notes: [],
+        reviews: [],
+        energyAudit: null,
         logs: [],
         dailyXp: {},
-        unlockedAchievements: []
+        unlockedAchievements: [],
+        updatedAt: new Date().toISOString()
       };
+    }
+
+    function migrateState(parsed) {
+      const def = createDefaultState();
+      const merged = Object.assign(def, parsed || {});
+      merged.player = Object.assign(def.player, (parsed && parsed.player) || {});
+      merged.attrs = Object.assign(def.attrs, (parsed && parsed.attrs) || {});
+      if (!Array.isArray(merged.inbox)) merged.inbox = [];
+      if (!Array.isArray(merged.todayTasks)) merged.todayTasks = [];
+      if (!Array.isArray(merged.goals)) merged.goals = [];
+      if (!Array.isArray(merged.notes)) merged.notes = [];
+      if (!Array.isArray(merged.reviews)) merged.reviews = [];
+      if (!merged.dailyPomodoros) merged.dailyPomodoros = {};
+      if (!merged.dailyXp) merged.dailyXp = {};
+      if (!Array.isArray(merged.unlockedAchievements)) merged.unlockedAchievements = [];
+      return merged;
     }
 
     let state = loadState();
     let currentFilter = 'all';
+    let currentNoteFilter = 'all';
     let radarChart = null;
     let trendChart = null;
 
@@ -612,9 +909,7 @@ with check (true);</pre>
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
-          if (parsed && parsed.player && parsed.attrs) {
-            return Object.assign(createDefaultState(), parsed);
-          }
+          if (parsed && parsed.player && parsed.attrs) return migrateState(parsed);
         }
       } catch (e) {
         console.warn('localStorage load failed', e);
@@ -623,17 +918,13 @@ with check (true);</pre>
     }
 
     function saveState(skipCloudPush = false) {
-      if (!skipCloudPush) {
-        state.updatedAt = new Date().toISOString();
-      }
+      if (!skipCloudPush) state.updatedAt = new Date().toISOString();
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       } catch (e) {
         console.warn('localStorage save failed', e);
       }
-      if (!skipCloudPush) {
-        scheduleAutoPush();
-      }
+      if (!skipCloudPush) scheduleAutoPush();
     }
 
     function loadSyncConfig() {
@@ -662,51 +953,26 @@ with check (true);</pre>
       return String(url || '').trim().replace(/\/+$/, '');
     }
 
-    let sbClient = null;
-    let sbClientSig = '';
-
     function getSupabaseClient(cfg) {
-      if (!window.supabase || typeof window.supabase.createClient !== 'function') {
-        return null;
-      }
+      if (!window.supabase || typeof window.supabase.createClient !== 'function') return null;
       const base = normalizeSupabaseUrl(cfg.url);
       const key = String(cfg.key || '').trim();
       const sig = base + '|' + key;
       if (sbClient && sbClientSig === sig) return sbClient;
       sbClient = window.supabase.createClient(base, key, {
-        auth: {
-          persistSession: false,
-          autoRefreshToken: false,
-          detectSessionInUrl: false
-        }
+        auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false }
       });
       sbClientSig = sig;
       return sbClient;
-    }
-
-    function buildSupabaseHeaders(rawKey, extra = {}) {
-      const key = String(rawKey || '').trim();
-      const headers = Object.assign({ 'apikey': key }, extra);
-      if (key && !key.startsWith('sb_')) {
-        headers['Authorization'] = `Bearer ${key}`;
-      }
-      return headers;
     }
 
     function updateSyncIndicator(status, text) {
       const dot = document.getElementById('sync-status-dot');
       const label = document.getElementById('sync-status-label');
       const detail = document.getElementById('sync-detail-status');
-      const dotColors = {
-        off: 'bg-slate-500',
-        syncing: 'bg-sky-400 animate-pulse',
-        ok: 'bg-emerald-400',
-        error: 'bg-rose-400'
-      };
+      const dotColors = { off: 'bg-slate-500', syncing: 'bg-sky-400 animate-pulse', ok: 'bg-emerald-400', error: 'bg-rose-400' };
       if (dot) dot.className = `h-2 w-2 rounded-full ${dotColors[status] || dotColors.off}`;
-      if (label) {
-        label.textContent = status === 'ok' ? '已同步' : status === 'syncing' ? '同步中' : status === 'error' ? '同步失败' : '云同步';
-      }
+      if (label) label.textContent = status === 'ok' ? '已同步' : status === 'syncing' ? '同步中' : status === 'error' ? '同步失败' : '云同步';
       if (detail) {
         detail.textContent = text;
         detail.className = status === 'ok' ? 'text-emerald-300' : status === 'error' ? 'text-rose-300' : status === 'syncing' ? 'text-sky-300' : 'text-slate-200';
@@ -731,9 +997,7 @@ with check (true);</pre>
       const cfg = loadSyncConfig();
       if (!cfg.autoSync || !isSyncConfigured(cfg)) return;
       if (syncPushTimer) clearTimeout(syncPushTimer);
-      syncPushTimer = setTimeout(() => {
-        pushToCloud({ silent: true });
-      }, 1200);
+      syncPushTimer = setTimeout(() => pushToCloud({ silent: true }), 1200);
     }
 
     async function pushToCloud({ silent = false } = {}) {
@@ -748,38 +1012,18 @@ with check (true);</pre>
       try {
         const nowIso = state.updatedAt || new Date().toISOString();
         state.updatedAt = nowIso;
-        const payload = {
-          sync_code: cfg.syncCode.trim(),
-          state_json: state,
-          updated_at: nowIso
-        };
+        const payload = { sync_code: cfg.syncCode.trim(), state_json: state, updated_at: nowIso };
         const client = getSupabaseClient(cfg);
-        if (client) {
-          const { error } = await client.from('life_os_saves').upsert(payload, { onConflict: 'sync_code' });
-          if (error) throw new Error(error.message || JSON.stringify(error));
-        } else {
-          const base = normalizeSupabaseUrl(cfg.url);
-          const res = await fetch(`${base}/rest/v1/life_os_saves?on_conflict=sync_code`, {
-            method: 'POST',
-            headers: buildSupabaseHeaders(cfg.key, {
-              'Content-Type': 'application/json',
-              'Prefer': 'resolution=merge-duplicates,return=minimal'
-            }),
-            body: JSON.stringify([payload])
-          });
-          if (!res.ok) {
-            const body = await res.text().catch(() => '');
-            throw new Error(`HTTP ${res.status} ${body}`.trim());
-          }
-        }
+        if (!client) throw new Error('Supabase SDK 尚未加载，请检查网络');
+        const { error } = await client.from('life_os_saves').upsert(payload, { onConflict: 'sync_code' });
+        if (error) throw new Error(error.message || JSON.stringify(error));
         cfg.lastSyncedAt = new Date().toISOString();
         saveSyncConfig(cfg);
         refreshSyncStatusUI();
         if (!silent) showToast('☁️ 已上传到 Supabase 云端！', 'success');
         return true;
       } catch (err) {
-        console.warn('Supabase push failed', err);
-        updateSyncIndicator('error', `上传失败：${err.message || '请检查网络、URL/Key 或建表 SQL'}`);
+        updateSyncIndicator('error', `上传失败：${err.message || '请检查配置'}`);
         if (!silent) showToast('云端上传失败：' + (err.message || '请检查配置'), 'warn');
         return false;
       } finally {
@@ -797,31 +1041,14 @@ with check (true);</pre>
       isSyncBusy = true;
       updateSyncIndicator('syncing', '正在检查云端存档...');
       try {
-        let row = null;
         const client = getSupabaseClient(cfg);
-        if (client) {
-          const { data, error } = await client
-            .from('life_os_saves')
-            .select('state_json, updated_at')
-            .eq('sync_code', cfg.syncCode.trim())
-            .maybeSingle();
-          if (error) throw new Error(error.message || JSON.stringify(error));
-          row = data;
-        } else {
-          const base = normalizeSupabaseUrl(cfg.url);
-          const encoded = encodeURIComponent(cfg.syncCode.trim());
-          const res = await fetch(`${base}/rest/v1/life_os_saves?sync_code=eq.${encoded}&select=state_json,updated_at`, {
-            method: 'GET',
-            headers: buildSupabaseHeaders(cfg.key)
-          });
-          if (!res.ok) {
-            const body = await res.text().catch(() => '');
-            throw new Error(`HTTP ${res.status} ${body}`.trim());
-          }
-          const rows = await res.json();
-          row = rows && rows.length ? rows[0] : null;
-        }
-
+        if (!client) throw new Error('Supabase SDK 尚未加载，请检查网络');
+        const { data: row, error } = await client
+          .from('life_os_saves')
+          .select('state_json, updated_at')
+          .eq('sync_code', cfg.syncCode.trim())
+          .maybeSingle();
+        if (error) throw new Error(error.message || JSON.stringify(error));
         if (!row || !row.state_json) {
           refreshSyncStatusUI();
           if (!silent) showToast('云端暂无该口令的存档，可先点击上传', 'info');
@@ -830,9 +1057,8 @@ with check (true);</pre>
         const remoteState = row.state_json;
         const remoteTime = new Date(row.updated_at || remoteState.updatedAt || 0).getTime();
         const localTime = new Date(state.updatedAt || 0).getTime();
-
         if (force || remoteTime > localTime) {
-          state = Object.assign(createDefaultState(), remoteState);
+          state = migrateState(remoteState);
           state.updatedAt = row.updated_at || remoteState.updatedAt || new Date().toISOString();
           saveState(true);
           renderAll();
@@ -848,8 +1074,7 @@ with check (true);</pre>
         if (!silent) showToast('当前本地已是最新进度', 'info');
         return remoteTime < localTime ? 'local_newer' : 'same';
       } catch (err) {
-        console.warn('Supabase pull failed', err);
-        updateSyncIndicator('error', `拉取失败：${err.message || '请检查网络、URL/Key 或建表 SQL'}`);
+        updateSyncIndicator('error', `拉取失败：${err.message || '请检查配置'}`);
         if (!silent) showToast('云端拉取失败：' + (err.message || '请检查配置'), 'warn');
         return 'error';
       } finally {
@@ -859,65 +1084,44 @@ with check (true);</pre>
 
     async function smartSync({ silent = false } = {}) {
       const result = await pullFromCloud({ silent: true, force: false });
-      if (result === 'empty' || result === 'local_newer') {
-        await pushToCloud({ silent });
-      } else if (result === 'pulled' && !silent) {
-        showToast('☁️ 已同步至云端最新进度！', 'success');
-      } else if (result === 'same' && !silent) {
-        showToast('云端与本地已一致', 'success');
-      }
+      if (result === 'empty' || result === 'local_newer') await pushToCloud({ silent });
+      else if (result === 'pulled' && !silent) showToast('☁️ 已同步至云端最新进度！', 'success');
+      else if (result === 'same' && !silent) showToast('云端与本地已一致', 'success');
     }
 
     function restartSyncPolling() {
-      if (syncPollTimer) {
-        clearInterval(syncPollTimer);
-        syncPollTimer = null;
-      }
+      if (syncPollTimer) { clearInterval(syncPollTimer); syncPollTimer = null; }
       const cfg = loadSyncConfig();
       if (cfg.autoSync && isSyncConfigured(cfg)) {
         syncPollTimer = setInterval(() => {
-          if (document.visibilityState === 'visible') {
-            pullFromCloud({ silent: true, force: false });
-          }
+          if (document.visibilityState === 'visible') pullFromCloud({ silent: true, force: false });
         }, 30000);
       }
     }
 
-    function populateSyncModal() {
-      const cfg = loadSyncConfig();
-      document.getElementById('input-sync-url').value = cfg.url || '';
-      document.getElementById('input-sync-key').value = cfg.key || '';
-      document.getElementById('input-sync-code').value = cfg.syncCode || '';
-      document.getElementById('input-sync-auto').checked = Boolean(cfg.autoSync);
-      refreshSyncStatusUI();
-    }
-
-    function xpNeededForLevel(lv) {
-      return Math.floor(100 * Math.pow(lv, 1.35));
-    }
-
-    function calcAttrLevel(xp) {
-      return Math.floor(Math.sqrt(Math.max(0, xp) / 25)) + 1;
-    }
-
-    function attrXpRange(lv) {
-      const start = Math.pow(lv - 1, 2) * 25;
-      const end = Math.pow(lv, 2) * 25;
-      return { start, end };
-    }
-
-    function getMoodMultiplier() {
-      if (state.player.mood >= 80) return 1.2;
-      if (state.player.mood >= 50) return 1.0;
-      return 0.8;
-    }
-
+    function xpNeededForLevel(lv) { return Math.floor(100 * Math.pow(lv, 1.35)); }
+    function calcAttrLevel(xp) { return Math.floor(Math.sqrt(Math.max(0, xp) / 25)) + 1; }
+    function attrXpRange(lv) { return { start: Math.pow(lv - 1, 2) * 25, end: Math.pow(lv, 2) * 25 }; }
+    function getMoodMultiplier() { return state.player.mood >= 80 ? 1.2 : state.player.mood >= 50 ? 1.0 : 0.8; }
     function getTitle(lv) {
-      let result = TITLES[0].name;
-      for (const t of TITLES) {
-        if (lv >= t.lv) result = t.name;
-      }
-      return result;
+      let r = TITLES[0].name;
+      for (const t of TITLES) if (lv >= t.lv) r = t.name;
+      return r;
+    }
+
+    function playChime() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(587.33, ctx.currentTime);
+        osc.frequency.setValueAtTime(880, ctx.currentTime + 0.16);
+        gain.gain.setValueAtTime(0.12, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.55);
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(); osc.stop(ctx.currentTime + 0.55);
+      } catch {}
     }
 
     function showToast(message, type = 'info') {
@@ -941,15 +1145,22 @@ with check (true);</pre>
     }
 
     function fireConfetti() {
-      if (typeof confetti === 'function') {
-        confetti({ particleCount: 70, spread: 65, origin: { y: 0.6 } });
-      }
+      if (typeof confetti === 'function') confetti({ particleCount: 70, spread: 65, origin: { y: 0.6 } });
+    }
+
+    function addLogEntry(title, attr, attrGain, xp, cash = 0, mult = 1) {
+      const key = todayKey();
+      state.dailyXp[key] = (state.dailyXp[key] || 0) + xp;
+      state.logs.unshift({
+        id: 'log-' + Date.now() + Math.random().toString(36).slice(2, 6),
+        time: new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' }),
+        date: key, title, attr, attrGain, xp, cash, mult
+      });
     }
 
     function applyXp(amount) {
-      let remaining = amount;
       let leveled = false;
-      state.player.xp += remaining;
+      state.player.xp += amount;
       while (state.player.xp >= xpNeededForLevel(state.player.level)) {
         state.player.xp -= xpNeededForLevel(state.player.level);
         state.player.level += 1;
@@ -965,12 +1176,29 @@ with check (true);</pre>
       const today = todayKey();
       const yesterday = todayKey(-1);
       if (state.player.lastActiveDate === today) return;
-      if (state.player.lastActiveDate === yesterday) {
-        state.player.streak += 1;
-      } else {
-        state.player.streak = 1;
-      }
+      state.player.streak = state.player.lastActiveDate === yesterday ? state.player.streak + 1 : 1;
       state.player.lastActiveDate = today;
+    }
+
+    function checkNewDayAutoReset({ announce = true } = {}) {
+      const today = todayKey();
+      if (!state.player.lastResetDate) {
+        state.player.lastResetDate = today;
+        saveState(true);
+        return false;
+      }
+      if (today > state.player.lastResetDate) {
+        state.player.day = (state.player.day || 1) + 1;
+        state.player.energy = 100;
+        state.player.focus = 100;
+        state.player.mood = Math.min(100, Math.max(85, (state.player.mood || 85) + 15));
+        state.player.lastResetDate = today;
+        saveState(false);
+        renderAll();
+        if (announce) showToast(`🌅 欢迎来到第 ${state.player.day} 天！体力与专注已自动回满`, 'success');
+        return true;
+      }
+      return false;
     }
 
     function checkAchievements() {
@@ -986,51 +1214,24 @@ with check (true);</pre>
     function executeAction(actionId) {
       const act = state.actions.find(a => a.id === actionId);
       if (!act) return;
-
-      if (act.energyDelta < 0 && state.player.energy + act.energyDelta < 0) {
-        showToast('体力不足！点击右上角「恢复」或先执行「冥想与恢复」。', 'warn');
-        return;
-      }
-      if (act.focusDelta < 0 && state.player.focus + act.focusDelta < 0) {
-        showToast('专注力不足！先休息恢复状态吧。', 'warn');
-        return;
-      }
-
+      if (act.energyDelta < 0 && state.player.energy + act.energyDelta < 0) return showToast('体力不足！先点右上角「休息恢复」或冥想。', 'warn');
+      if (act.focusDelta < 0 && state.player.focus + act.focusDelta < 0) return showToast('专注力不足！先休息恢复状态吧。', 'warn');
       const mult = getMoodMultiplier();
       const finalXp = Math.round(act.xp * mult);
       const finalAttr = Math.round(act.attrGain * mult);
-
       state.player.energy = Math.max(0, Math.min(100, state.player.energy + act.energyDelta));
       state.player.focus = Math.max(0, Math.min(100, state.player.focus + act.focusDelta));
       state.player.mood = Math.max(0, Math.min(100, state.player.mood + act.moodDelta));
       state.player.cash += act.cash;
-
       state.attrs[act.attr] = (state.attrs[act.attr] || 0) + finalAttr;
       applyXp(finalXp);
       updateStreak();
-
-      const key = todayKey();
-      state.dailyXp[key] = (state.dailyXp[key] || 0) + finalXp;
-
-      const meta = ATTR_META[act.attr];
-      state.logs.unshift({
-        id: 'log-' + Date.now() + Math.random().toString(36).slice(2, 6),
-        time: new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' }),
-        date: key,
-        title: act.title,
-        attr: act.attr,
-        attrGain: finalAttr,
-        xp: finalXp,
-        cash: act.cash,
-        mult
-      });
-
+      addLogEntry(act.title, act.attr, finalAttr, finalXp, act.cash, mult);
       checkAchievements();
       saveState();
       renderAll();
-
-      const cashPart = act.cash > 0 ? ` · +¥${act.cash}` : '';
-      showToast(`✓ <strong>${act.title}</strong>：+${finalAttr} ${meta.label} · +${finalXp} XP${cashPart}${mult > 1 ? ` (${mult}×)` : ''}`, 'success');
+      const meta = ATTR_META[act.attr];
+      showToast(`✓ <strong>${act.title}</strong>：+${finalAttr} ${meta.label} · +${finalXp} XP${act.cash > 0 ? ` · +¥${act.cash}` : ''}${mult > 1 ? ` (${mult}×)` : ''}`, 'success');
     }
 
     function advanceBook(bookId, deltaPages) {
@@ -1040,29 +1241,15 @@ with check (true);</pre>
       book.readPages = Math.max(0, Math.min(book.totalPages, book.readPages + deltaPages));
       const actual = book.readPages - before;
       if (actual === 0) return;
-
       if (actual > 0) {
         const gainKnow = Math.max(5, Math.round(actual * 0.6));
         const gainXp = Math.max(4, Math.round(actual * 0.4));
         state.attrs.knowledge += gainKnow;
         applyXp(gainXp);
         updateStreak();
-        const key = todayKey();
-        state.dailyXp[key] = (state.dailyXp[key] || 0) + gainXp;
-        state.logs.unshift({
-          id: 'log-' + Date.now(),
-          time: new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' }),
-          date: key,
-          title: `阅读《${book.title}》+${actual}页`,
-          attr: 'knowledge',
-          attrGain: gainKnow,
-          xp: gainXp,
-          cash: 0,
-          mult: 1
-        });
+        addLogEntry(`阅读《${book.title}》+${actual}页`, 'knowledge', gainKnow, gainXp);
         showToast(`📖 《${book.title}》推进 ${actual} 页：+${gainKnow} 知识 · +${gainXp} XP`, 'success');
       }
-
       if (book.readPages >= book.totalPages && !book.rewarded) {
         book.rewarded = true;
         state.attrs.knowledge += 80;
@@ -1070,7 +1257,50 @@ with check (true);</pre>
         fireConfetti();
         showToast(`🎉 <strong>读完《${book.title}》！</strong> 额外奖励 +80 知识 · +100 XP`, 'levelup');
       }
+      checkAchievements();
+      saveState();
+      renderAll();
+    }
 
+    function updatePomoUI() {
+      const mins = String(Math.floor(pomoSecondsLeft / 60)).padStart(2, '0');
+      const secs = String(pomoSecondsLeft % 60).padStart(2, '0');
+      document.getElementById('pomo-display').textContent = `${mins}:${secs}`;
+      document.getElementById('btn-pomo-toggle').textContent = pomoRunning ? '暂停专注' : '开始专注';
+      const todayCount = (state.dailyPomodoros && state.dailyPomodoros[todayKey()]) || 0;
+      document.getElementById('pomo-today-badge').textContent = `今日 ${todayCount} 个`;
+      const boundTask = state.todayTasks.find(t => t.id === pomoTaskId);
+      document.getElementById('pomo-active-task').textContent = boundTask ? `当前专注：${boundTask.title}` : '未绑定任务（自由专注）';
+    }
+
+    function completePomodoro() {
+      if (pomoInterval) { clearInterval(pomoInterval); pomoInterval = null; }
+      pomoRunning = false;
+      playChime();
+      const key = todayKey();
+      if (pomoTotalMinutes === 5) {
+        state.player.energy = Math.min(100, state.player.energy + 12);
+        state.player.focus = Math.min(100, state.player.focus + 15);
+        state.player.mood = Math.min(100, state.player.mood + 6);
+        showToast('☕ 5 分钟休息完成，能量已回升！', 'success');
+      } else {
+        state.pomodoros = (state.pomodoros || 0) + 1;
+        state.dailyPomodoros[key] = (state.dailyPomodoros[key] || 0) + 1;
+        const bound = state.todayTasks.find(t => t.id === pomoTaskId);
+        const attr = bound ? bound.attr : 'career';
+        const mult = getMoodMultiplier();
+        const xp = Math.round(25 * mult);
+        const gain = Math.round(20 * mult);
+        state.attrs[attr] = (state.attrs[attr] || 0) + gain;
+        state.player.focus = Math.max(0, state.player.focus - 10);
+        applyXp(xp);
+        updateStreak();
+        addLogEntry(`完成番茄钟 (${pomoTotalMinutes}m)${bound ? ` · ${bound.title}` : ''}`, attr, gain, xp, 0, mult);
+        fireConfetti();
+        showToast(`🍅 <strong>番茄钟完成！</strong> +${gain} ${ATTR_META[attr].label} · +${xp} XP`, 'success');
+      }
+      pomoSecondsLeft = 25 * 60;
+      pomoTotalMinutes = 25;
       checkAchievements();
       saveState();
       renderAll();
@@ -1091,10 +1321,11 @@ with check (true);</pre>
       document.getElementById('player-xp-bar').style.width = `${pct}%`;
       document.getElementById('player-day').textContent = p.day;
       document.getElementById('player-streak').textContent = p.streak;
+      document.getElementById('player-pomo-count').textContent = state.pomodoros || 0;
       document.getElementById('player-actions-count').textContent = state.logs.length;
 
       const totalAttrXp = Object.values(state.attrs).reduce((a, b) => a + b, 0);
-      document.getElementById('player-score').textContent = 100 + totalAttrXp + Math.floor(p.cash / 10);
+      document.getElementById('player-score').textContent = 100 + totalAttrXp + Math.floor(p.cash / 10) + (state.pomodoros || 0) * 15;
 
       const buffEl = document.getElementById('mood-buff-badge');
       buffEl.textContent = `状态加成 ${mult}×`;
@@ -1111,11 +1342,29 @@ with check (true);</pre>
       document.getElementById('bar-mood-text').textContent = `${p.mood} / 100`;
       document.getElementById('bar-mood').style.width = `${p.mood}%`;
       document.getElementById('mood-hint').textContent = mult > 1 ? '≥80 享 1.2× 经验加成' : mult === 1 ? '正常状态 1.0× 收益' : '<50 收益降至 0.8×，注意休息';
+
+      // Dashboard mini KPIs
+      const doneToday = state.todayTasks.filter(t => t.done).length;
+      document.getElementById('kpi-today-tasks').textContent = `${doneToday} / ${state.todayTasks.length}`;
+      document.getElementById('kpi-inbox-count').textContent = `收件箱待整理 ${state.inbox.length} 项`;
+      const seasonScore = state.goals.reduce((sum, g) => sum + (g.weeks || []).filter(Boolean).length, 0);
+      document.getElementById('kpi-season-score').textContent = `${seasonScore} / ${state.goals.length * 12}`;
+      document.getElementById('kpi-goals-count').textContent = `聚焦 ${state.goals.length} 个核心目标`;
+      document.getElementById('kpi-notes-count').textContent = `${state.notes.length} 条`;
+      document.getElementById('kpi-books-done').textContent = `已读完 ${state.books.filter(b => b.readPages >= b.totalPages).length} 本书`;
+      if (state.energyAudit) {
+        const map = { physical: '身体', emotional: '情绪', mental: '心智', spiritual: '精神' };
+        const entries = Object.entries(map).map(([k, label]) => [label, state.energyAudit[k] || 7]);
+        entries.sort((a, b) => a[1] - b[1]);
+        document.getElementById('kpi-low-energy').textContent = `${entries[0][0]} ${entries[0][1]}/10`;
+      } else {
+        document.getElementById('kpi-low-energy').textContent = '待审计';
+      }
+      document.getElementById('kpi-reviews-count').textContent = `已沉淀 ${state.reviews.length} 篇复盘`;
     }
 
     function renderAttributes() {
-      const wrap = document.getElementById('attributes-list');
-      wrap.innerHTML = Object.entries(ATTR_META).map(([key, meta]) => {
+      document.getElementById('attributes-list').innerHTML = Object.entries(ATTR_META).map(([key, meta]) => {
         const xp = state.attrs[key] || 0;
         const lv = calcAttrLevel(xp);
         const { start, end } = attrXpRange(lv);
@@ -1145,8 +1394,7 @@ with check (true);</pre>
       const maxLevel = Math.max(5, Math.ceil(Math.max(...dataLevels) + 1));
 
       if (!radarChart) {
-        const ctx = document.getElementById('radarChart').getContext('2d');
-        radarChart = new Chart(ctx, {
+        radarChart = new Chart(document.getElementById('radarChart').getContext('2d'), {
           type: 'radar',
           data: {
             labels,
@@ -1162,12 +1410,10 @@ with check (true);</pre>
             }]
           },
           options: {
-            responsive: true,
-            maintainAspectRatio: false,
+            responsive: true, maintainAspectRatio: false,
             scales: {
               r: {
-                min: 0,
-                max: maxLevel,
+                min: 0, max: maxLevel,
                 ticks: { stepSize: 1, color: '#64748b', backdropColor: 'transparent', font: { size: 10 } },
                 grid: { color: 'rgba(148, 163, 184, 0.16)' },
                 angleLines: { color: 'rgba(148, 163, 184, 0.16)' },
@@ -1183,8 +1429,7 @@ with check (true);</pre>
         radarChart.update();
       }
 
-      const dayLabels = [];
-      const dayValues = [];
+      const dayLabels = [], dayValues = [];
       let totalWeek = 0;
       for (let i = -6; i <= 0; i++) {
         const k = todayKey(i);
@@ -1196,23 +1441,14 @@ with check (true);</pre>
       document.getElementById('weekly-xp-total').textContent = `近 7 天累计 ${totalWeek} XP`;
 
       if (!trendChart) {
-        const ctx2 = document.getElementById('trendChart').getContext('2d');
-        trendChart = new Chart(ctx2, {
+        trendChart = new Chart(document.getElementById('trendChart').getContext('2d'), {
           type: 'bar',
           data: {
             labels: dayLabels,
-            datasets: [{
-              label: '获得 XP',
-              data: dayValues,
-              backgroundColor: 'rgba(56, 189, 248, 0.6)',
-              borderColor: '#38bdf8',
-              borderWidth: 1,
-              borderRadius: 6
-            }]
+            datasets: [{ label: '获得 XP', data: dayValues, backgroundColor: 'rgba(56, 189, 248, 0.6)', borderColor: '#38bdf8', borderWidth: 1, borderRadius: 6 }]
           },
           options: {
-            responsive: true,
-            maintainAspectRatio: false,
+            responsive: true, maintainAspectRatio: false,
             scales: {
               x: { grid: { display: false }, ticks: { color: '#94a3b8', font: { size: 10 } } },
               y: { beginAtZero: true, grid: { color: 'rgba(148,163,184,0.1)' }, ticks: { color: '#94a3b8', font: { size: 10 } } }
@@ -1227,103 +1463,192 @@ with check (true);</pre>
       }
     }
 
+    function renderExecution() {
+      updatePomoUI();
+      const todayWrap = document.getElementById('today-tasks-list');
+      document.getElementById('closed-list-cap').textContent = `${state.todayTasks.length} / 5`;
+      todayWrap.innerHTML = state.todayTasks.length ? state.todayTasks.map(t => {
+        const meta = ATTR_META[t.attr] || ATTR_META.career;
+        return `
+          <div class="flex items-center justify-between gap-2 rounded-xl border ${t.done ? 'border-emerald-500/35 bg-emerald-950/15 opacity-75' : 'border-slate-800 bg-slate-900/70'} px-3 py-2.5 text-xs">
+            <button data-toggle-today="${t.id}" class="flex items-center gap-2.5 min-w-0 text-left flex-1">
+              <span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-md border ${t.done ? 'border-emerald-400 bg-emerald-500/30 text-emerald-300' : 'border-slate-600'}">
+                ${t.done ? '<i data-lucide="check" class="h-3.5 w-3.5"></i>' : ''}
+              </span>
+              <span class="truncate font-semibold ${t.done ? 'line-through text-slate-400' : 'text-white'}">${t.title}</span>
+              <span class="hidden sm:inline shrink-0 rounded px-1.5 py-0.5 text-[10px]" style="color:${meta.color}; background:rgba(30,41,59,0.9)">${meta.label}</span>
+            </button>
+            <div class="flex items-center gap-1.5 shrink-0">
+              ${!t.done ? `<button data-focus-task="${t.id}" class="rounded-md border border-rose-500/35 bg-rose-500/10 px-2 py-1 text-[10px] font-semibold text-rose-300 hover:bg-rose-500/20">番茄专注</button>` : ''}
+              <button data-del-today="${t.id}" class="rounded p-1 text-slate-500 hover:text-rose-400"><i data-lucide="x" class="h-3.5 w-3.5"></i></button>
+            </div>
+          </div>`;
+      }).join('') : '<p class="py-6 text-center text-xs text-slate-400">今日封闭清单还是空的。先从下方收件箱挑出 3～5 件最重要的事加进来吧！</p>';
+
+      const inboxWrap = document.getElementById('inbox-list');
+      inboxWrap.innerHTML = state.inbox.length ? state.inbox.map(item => {
+        const meta = ATTR_META[item.attr] || ATTR_META.career;
+        return `
+          <div class="flex items-center justify-between gap-2 rounded-xl border border-slate-800 bg-slate-900/60 px-3 py-2 text-xs">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="h-2 w-2 shrink-0 rounded-full" style="background:${meta.color}"></span>
+              <span class="truncate text-slate-200">${item.title}</span>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button data-promote-inbox="${item.id}" class="rounded-md border border-sky-500/35 bg-sky-500/15 px-2 py-1 text-[10px] font-semibold text-sky-300 hover:bg-sky-500/25">加入今日</button>
+              <button data-del-inbox="${item.id}" class="rounded p-1 text-slate-500 hover:text-rose-400"><i data-lucide="trash-2" class="h-3.5 w-3.5"></i></button>
+            </div>
+          </div>`;
+      }).join('') : '<p class="py-5 text-center text-xs text-slate-400">收件箱已清空，大脑很轻松 ✨</p>';
+    }
+
+    function renderGoals() {
+      const wrap = document.getElementById('goals-list');
+      wrap.innerHTML = state.goals.length ? state.goals.map(g => {
+        const meta = ATTR_META[g.attr] || ATTR_META.knowledge;
+        const weeks = Array.isArray(g.weeks) && g.weeks.length === 12 ? g.weeks : Array(12).fill(false);
+        const score = weeks.filter(Boolean).length;
+        const pct = Math.round((score / 12) * 100);
+        return `
+          <div class="rounded-xl border border-slate-800 bg-slate-900/70 p-4">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="rounded px-2 py-0.5 text-[10px] font-semibold" style="color:${meta.color}; background:rgba(30,41,59,0.95)">${meta.label}</span>
+                  <span class="text-xs font-bold text-indigo-300">得分 ${score} / 12 (${pct}%)</span>
+                </div>
+                <h4 class="mt-1.5 text-sm font-bold text-white">${g.title}</h4>
+                ${g.kr ? `<p class="mt-0.5 text-xs text-slate-400">关键结果：${g.kr}</p>` : ''}
+              </div>
+              <button data-del-goal="${g.id}" class="rounded p-1 text-slate-500 hover:text-rose-400"><i data-lucide="trash-2" class="h-3.5 w-3.5"></i></button>
+            </div>
+            <div class="mt-3 grid grid-cols-6 gap-1.5 sm:grid-cols-12">
+              ${weeks.map((done, i) => `
+                <button data-toggle-week="${g.id}:${i}" class="rounded-lg border py-1.5 text-[11px] font-semibold transition ${done ? 'border-emerald-400/60 bg-emerald-500/25 text-emerald-200' : 'border-slate-700 bg-slate-800/80 text-slate-400 hover:border-indigo-400'}">W${i + 1}</button>
+              `).join('')}
+            </div>
+          </div>`;
+      }).join('') : '<p class="py-10 text-center text-xs text-slate-400">还没设定 12 周核心目标。点击右上角新增（建议不超过 3 个，聚焦才容易达成）。</p>';
+    }
+
     function actionCardHtml(act, showDelete = false) {
       const meta = ATTR_META[act.attr] || ATTR_META.knowledge;
-      const pills = [];
-      pills.push(`<span class="rounded bg-slate-800 px-1.5 py-0.5 text-[10px] font-medium" style="color:${meta.color}">+${act.attrGain} ${meta.label}</span>`);
-      pills.push(`<span class="rounded bg-slate-800 px-1.5 py-0.5 text-[10px] font-medium text-sky-300">+${act.xp} XP</span>`);
+      const pills = [
+        `<span class="rounded bg-slate-800 px-1.5 py-0.5 text-[10px] font-medium" style="color:${meta.color}">+${act.attrGain} ${meta.label}</span>`,
+        `<span class="rounded bg-slate-800 px-1.5 py-0.5 text-[10px] font-medium text-sky-300">+${act.xp} XP</span>`
+      ];
       if (act.cash > 0) pills.push(`<span class="rounded bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-medium text-emerald-300">+¥${act.cash}</span>`);
       if (act.energyDelta !== 0) pills.push(`<span class="rounded bg-slate-800 px-1.5 py-0.5 text-[10px] text-slate-300">体力 ${act.energyDelta > 0 ? '+' : ''}${act.energyDelta}</span>`);
-
       return `
         <div class="action-card rounded-xl border border-slate-800 bg-slate-900/75 p-3.5 flex flex-col justify-between gap-3">
           <div>
             <div class="flex items-start justify-between gap-2">
               <div class="flex items-center gap-2.5 min-w-0">
-                <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-slate-800" style="color:${meta.color}">
-                  <i data-lucide="${act.icon || meta.icon}" class="h-4 w-4"></i>
-                </div>
+                <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-slate-800" style="color:${meta.color}"><i data-lucide="${act.icon || meta.icon}" class="h-4 w-4"></i></div>
                 <div class="min-w-0">
                   <h4 class="truncate text-sm font-bold text-white">${act.title}</h4>
                   <p class="text-[11px] text-slate-400">${meta.label} · 约 ${act.duration || '30m'}</p>
                 </div>
               </div>
-              ${showDelete && !act.builtin ? `<button data-delete-action="${act.id}" class="rounded p-1 text-slate-500 hover:bg-rose-500/15 hover:text-rose-400"><i data-lucide="trash-2" class="h-3.5 w-3.5"></i></button>` : ''}
+              ${showDelete && !act.builtin ? `<button data-delete-action="${act.id}" class="rounded p-1 text-slate-500 hover:text-rose-400"><i data-lucide="trash-2" class="h-3.5 w-3.5"></i></button>` : ''}
             </div>
             <div class="mt-2.5 flex flex-wrap gap-1.5">${pills.join('')}</div>
           </div>
-          <button data-run-action="${act.id}" class="w-full rounded-lg bg-slate-800 py-1.5 text-xs font-semibold text-sky-300 border border-slate-700 transition hover:bg-sky-600 hover:text-white hover:border-sky-500">
-            完成打卡
-          </button>
+          <button data-run-action="${act.id}" class="w-full rounded-lg bg-slate-800 py-1.5 text-xs font-semibold text-sky-300 border border-slate-700 transition hover:bg-sky-600 hover:text-white hover:border-sky-500">完成打卡</button>
         </div>`;
     }
 
     function renderActions() {
       document.getElementById('quick-actions-grid').innerHTML = state.actions.slice(0, 6).map(a => actionCardHtml(a, false)).join('');
-
-      const filtersWrap = document.getElementById('action-filters');
-      const filterItems = [{ key: 'all', label: '全部' }, ...Object.entries(ATTR_META).map(([k, m]) => ({ key: k, label: m.label }))];
-      filtersWrap.innerHTML = filterItems.map(f => `
-        <button data-filter="${f.key}" class="rounded-lg px-3 py-1 text-xs font-semibold transition border ${currentFilter === f.key ? 'bg-sky-500/20 border-sky-500/40 text-sky-300' : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-white'}">${f.label}</button>
-      `).join('');
-
+      const filters = [{ key: 'all', label: '全部' }, ...Object.entries(ATTR_META).map(([k, m]) => ({ key: k, label: m.label }))];
+      document.getElementById('action-filters').innerHTML = filters.map(f => `<button data-filter="${f.key}" class="rounded-lg px-3 py-1 text-xs font-semibold transition border ${currentFilter === f.key ? 'bg-sky-500/20 border-sky-500/40 text-sky-300' : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-white'}">${f.label}</button>`).join('');
       const filtered = currentFilter === 'all' ? state.actions : state.actions.filter(a => a.attr === currentFilter);
-      document.getElementById('all-actions-grid').innerHTML = filtered.length
-        ? filtered.map(a => actionCardHtml(a, true)).join('')
-        : '<div class="col-span-full py-10 text-center text-xs text-slate-400">该维度下暂无行动，点击右上角「新建行动」添加吧。</div>';
+      document.getElementById('all-actions-grid').innerHTML = filtered.length ? filtered.map(a => actionCardHtml(a, true)).join('') : '<div class="col-span-full py-10 text-center text-xs text-slate-400">该维度暂无行动。</div>';
     }
 
-    function renderBooksAndAchievements() {
-      const booksWrap = document.getElementById('books-list');
-      booksWrap.innerHTML = state.books.length ? state.books.map(b => {
+    function renderKnowledge() {
+      const nf = [{ key: 'all', label: '全部' }, ...Object.entries(NOTE_TYPES).map(([k, v]) => ({ key: k, label: v.label }))];
+      document.getElementById('note-filters').innerHTML = nf.map(f => `<button data-note-filter="${f.key}" class="rounded-lg px-2.5 py-1 text-[11px] font-semibold border transition ${currentNoteFilter === f.key ? 'bg-sky-500/20 border-sky-500/40 text-sky-300' : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-white'}">${f.label}</button>`).join('');
+
+      const notes = currentNoteFilter === 'all' ? state.notes : state.notes.filter(n => n.type === currentNoteFilter);
+      document.getElementById('notes-list').innerHTML = notes.length ? notes.map(n => {
+        const meta = NOTE_TYPES[n.type] || NOTE_TYPES.fleeting;
+        return `
+          <div class="rounded-xl border border-slate-800 bg-slate-900/70 p-3 text-xs">
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="shrink-0 rounded border px-1.5 py-0.5 text-[10px] font-semibold ${meta.badge}">${meta.label}</span>
+                <h4 class="truncate font-bold text-white">${n.title}</h4>
+              </div>
+              <button data-del-note="${n.id}" class="rounded p-1 text-slate-500 hover:text-rose-400"><i data-lucide="x" class="h-3.5 w-3.5"></i></button>
+            </div>
+            <p class="mt-1.5 whitespace-pre-wrap text-[11px] leading-relaxed text-slate-300">${n.body}</p>
+            <div class="mt-2 text-[10px] text-slate-500">${n.date}</div>
+          </div>`;
+      }).join('') : '<p class="py-8 text-center text-xs text-slate-400">卡片盒还是空的，点右上角「写卡片」记录你的第一条闪念或读书笔记吧。</p>';
+
+      document.getElementById('books-list').innerHTML = state.books.length ? state.books.map(b => {
         const pct = Math.min(100, Math.round((b.readPages / Math.max(1, b.totalPages)) * 100));
         const done = b.readPages >= b.totalPages;
         return `
-          <div class="rounded-xl border ${done ? 'border-emerald-500/35 bg-emerald-950/15' : 'border-slate-800 bg-slate-900/70'} p-3.5">
+          <div class="rounded-xl border ${done ? 'border-emerald-500/35 bg-emerald-950/15' : 'border-slate-800 bg-slate-900/70'} p-3">
             <div class="flex items-start justify-between gap-2">
               <div>
-                <h4 class="text-sm font-bold text-white flex items-center gap-1.5">
-                  ${b.title}
-                  ${done ? '<span class="rounded bg-emerald-500/20 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-300">已读完</span>' : ''}
-                </h4>
+                <h4 class="text-xs font-bold text-white flex items-center gap-1.5">${b.title} ${done ? '<span class="rounded bg-emerald-500/20 px-1.5 py-0.5 text-[10px] text-emerald-300">已读完</span>' : ''}</h4>
                 <p class="text-[11px] text-slate-400">${b.author || '未知作者'} · ${b.readPages} / ${b.totalPages} 页 (${pct}%)</p>
               </div>
-              <button data-delete-book="${b.id}" class="rounded p-1 text-slate-500 hover:bg-rose-500/15 hover:text-rose-400"><i data-lucide="x" class="h-3.5 w-3.5"></i></button>
+              <button data-delete-book="${b.id}" class="rounded p-1 text-slate-500 hover:text-rose-400"><i data-lucide="x" class="h-3.5 w-3.5"></i></button>
             </div>
-            <div class="my-2.5 h-2 w-full overflow-hidden rounded-full bg-slate-800">
-              <div class="stat-bar-fill h-full rounded-full ${done ? 'bg-emerald-400' : 'bg-gradient-to-r from-indigo-500 to-sky-400'}" style="width:${pct}%"></div>
-            </div>
-            <div class="flex flex-wrap gap-2">
-              <button data-book-step="${b.id}:10" class="rounded-md border border-slate-700 bg-slate-800 px-2.5 py-1 text-[11px] font-semibold text-slate-200 hover:border-sky-500 hover:text-sky-300">+10 页</button>
-              <button data-book-step="${b.id}:25" class="rounded-md border border-slate-700 bg-slate-800 px-2.5 py-1 text-[11px] font-semibold text-slate-200 hover:border-sky-500 hover:text-sky-300">+25 页</button>
-              <button data-book-step="${b.id}:50" class="rounded-md border border-slate-700 bg-slate-800 px-2.5 py-1 text-[11px] font-semibold text-slate-200 hover:border-sky-500 hover:text-sky-300">+50 页</button>
-              ${b.readPages > 0 ? `<button data-book-step="${b.id}:-10" class="rounded-md border border-slate-800 bg-slate-900 px-2.5 py-1 text-[11px] text-slate-400 hover:text-slate-200">-10</button>` : ''}
+            <div class="my-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-800"><div class="stat-bar-fill h-full rounded-full ${done ? 'bg-emerald-400' : 'bg-gradient-to-r from-indigo-500 to-sky-400'}" style="width:${pct}%"></div></div>
+            <div class="flex flex-wrap gap-1.5">
+              <button data-book-step="${b.id}:10" class="rounded border border-slate-700 bg-slate-800 px-2 py-0.5 text-[10px] font-semibold text-slate-200 hover:border-sky-500">+10页</button>
+              <button data-book-step="${b.id}:25" class="rounded border border-slate-700 bg-slate-800 px-2 py-0.5 text-[10px] font-semibold text-slate-200 hover:border-sky-500">+25页</button>
+              <button data-book-step="${b.id}:50" class="rounded border border-slate-700 bg-slate-800 px-2 py-0.5 text-[10px] font-semibold text-slate-200 hover:border-sky-500">+50页</button>
             </div>
           </div>`;
-      }).join('') : '<p class="py-8 text-center text-xs text-slate-400">书架还是空的，点击右上角添加一本书吧。</p>';
+      }).join('') : '<p class="py-6 text-center text-xs text-slate-400">书架还是空的。</p>';
 
-      const achWrap = document.getElementById('achievements-grid');
       document.getElementById('achievements-count').textContent = `${state.unlockedAchievements.length} / ${ACHIEVEMENTS.length}`;
-      achWrap.innerHTML = ACHIEVEMENTS.map(a => {
+      document.getElementById('achievements-grid').innerHTML = ACHIEVEMENTS.map(a => {
         const unlocked = state.unlockedAchievements.includes(a.id);
         return `
           <div class="flex items-center gap-3 rounded-xl border p-3 ${unlocked ? 'border-amber-500/40 bg-amber-500/10' : 'border-slate-800 bg-slate-900/50 opacity-60'}">
-            <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${unlocked ? 'bg-amber-500/20 text-amber-300' : 'bg-slate-800 text-slate-500'}">
-              <i data-lucide="${a.icon}" class="h-4 w-4"></i>
-            </div>
+            <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${unlocked ? 'bg-amber-500/20 text-amber-300' : 'bg-slate-800 text-slate-500'}"><i data-lucide="${a.icon}" class="h-4 w-4"></i></div>
             <div class="min-w-0">
-              <div class="flex items-center gap-1.5">
-                <h4 class="truncate text-xs font-bold ${unlocked ? 'text-amber-200' : 'text-slate-300'}">${a.title}</h4>
-                ${unlocked ? '<span class="text-[10px] text-emerald-400">已解锁</span>' : ''}
-              </div>
-              <p class="truncate text-[11px] text-slate-400">${a.desc}</p>
+              <div class="flex items-center gap-1.5"><h4 class="truncate text-xs font-bold ${unlocked ? 'text-amber-200' : 'text-slate-300'}">${a.title}</h4>${unlocked ? '<span class="text-[10px] text-emerald-400">✓</span>' : ''}</div>
+              <p class="truncate text-[10px] text-slate-400">${a.desc}</p>
             </div>
           </div>`;
       }).join('');
     }
 
+    function renderReviews() {
+      const form = document.getElementById('form-energy-audit');
+      if (state.energyAudit) {
+        ['physical', 'emotional', 'mental', 'spiritual'].forEach(k => {
+          form.elements[k].value = state.energyAudit[k] || 7;
+          document.getElementById('val-ea-' + k).textContent = state.energyAudit[k] || 7;
+        });
+        form.elements.ritual.value = state.energyAudit.ritual || '';
+      }
+      document.getElementById('reviews-list').innerHTML = state.reviews.length ? state.reviews.map(r => `
+        <div class="rounded-xl border border-slate-800 bg-slate-900/70 p-3.5 text-xs space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="rounded bg-sky-500/20 px-2 py-0.5 text-[10px] font-semibold text-sky-300">${r.period}</span>
+            <div class="flex items-center gap-2">
+              <span class="text-[10px] text-slate-400">${r.date}</span>
+              <button data-del-review="${r.id}" class="text-slate-500 hover:text-rose-400"><i data-lucide="x" class="h-3.5 w-3.5"></i></button>
+            </div>
+          </div>
+          <p class="text-slate-200"><strong>G 目标：</strong>${r.goal}</p>
+          <p class="text-slate-300"><strong>R 结果：</strong>${r.result}</p>
+          ${r.analysis ? `<p class="text-slate-400"><strong>A 原因：</strong>${r.analysis}</p>` : ''}
+          ${r.insight ? `<p class="text-emerald-300"><strong>I 改进：</strong>${r.insight}</p>` : ''}
+        </div>
+      `).join('') : '<p class="py-6 text-center text-xs text-slate-400">还没有复盘记录，写下第一篇 GRAI 复盘开启正向迭代！</p>';
+    }
+
     function renderTimeline() {
-      const heatWrap = document.getElementById('heatmap-grid');
       const cells = [];
       for (let i = -27; i <= 0; i++) {
         const k = todayKey(i);
@@ -1335,17 +1660,14 @@ with check (true);</pre>
         else if (val > 0) cls = 'bg-sky-900';
         cells.push(`<div title="${k}: ${val} XP" class="heatmap-cell aspect-square rounded-md ${cls} flex items-center justify-center text-[9px] text-white/70">${i === 0 ? '今' : ''}</div>`);
       }
-      heatWrap.innerHTML = cells.join('');
+      document.getElementById('heatmap-grid').innerHTML = cells.join('');
 
-      const listWrap = document.getElementById('timeline-list');
-      listWrap.innerHTML = state.logs.length ? state.logs.map(log => {
+      document.getElementById('timeline-list').innerHTML = state.logs.length ? state.logs.map(log => {
         const meta = ATTR_META[log.attr] || ATTR_META.knowledge;
         return `
           <div class="flex items-center justify-between gap-3 rounded-xl border border-slate-800/90 bg-slate-900/60 px-3.5 py-2.5 text-xs">
             <div class="flex items-center gap-2.5 min-w-0">
-              <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-slate-800" style="color:${meta.color}">
-                <i data-lucide="${meta.icon}" class="h-3.5 w-3.5"></i>
-              </span>
+              <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-slate-800" style="color:${meta.color}"><i data-lucide="${meta.icon}" class="h-3.5 w-3.5"></i></span>
               <div class="min-w-0">
                 <p class="truncate font-semibold text-slate-100">${log.title}</p>
                 <p class="text-[10px] text-slate-400">${log.date} ${log.time}</p>
@@ -1356,113 +1678,202 @@ with check (true);</pre>
               <div class="text-[10px] text-slate-400">+${log.attrGain} ${meta.label}${log.cash > 0 ? ` · +¥${log.cash}` : ''}</div>
             </div>
           </div>`;
-      }).join('') : '<p class="py-8 text-center text-xs text-slate-400">还没有记录，回总览点一下打卡就开始积累你的成长轨迹！</p>';
+      }).join('') : '<p class="py-8 text-center text-xs text-slate-400">还没有记录，快去打卡或专注吧！</p>';
     }
 
     function renderAll() {
       renderHeaderAndStats();
       renderAttributes();
+      renderExecution();
+      renderGoals();
       renderActions();
-      renderBooksAndAchievements();
+      renderKnowledge();
+      renderReviews();
       renderTimeline();
       renderCharts();
-      if (window.lucide && typeof lucide.createIcons === 'function') {
-        lucide.createIcons();
-      }
+      if (window.lucide && typeof lucide.createIcons === 'function') lucide.createIcons();
     }
 
     function switchTab(tabName) {
-      document.querySelectorAll('.tab-btn').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.tab === tabName);
-      });
-      ['dashboard', 'actions', 'books', 'timeline'].forEach(id => {
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.tab === tabName));
+      ['dashboard', 'execution', 'goals', 'actions', 'knowledge', 'review', 'timeline'].forEach(id => {
         document.getElementById('view-' + id).classList.toggle('hidden', id !== tabName);
       });
       if (tabName === 'dashboard') {
-        setTimeout(() => {
-          radarChart && radarChart.resize();
-          trendChart && trendChart.resize();
-        }, 50);
+        setTimeout(() => { radarChart && radarChart.resize(); trendChart && trendChart.resize(); }, 50);
       }
     }
 
     function openModal(id) {
       const m = document.getElementById(id);
-      m.classList.remove('hidden');
-      m.classList.add('flex');
+      m.classList.remove('hidden'); m.classList.add('flex');
     }
-
     function closeModal(id) {
       const m = document.getElementById(id);
-      m.classList.add('hidden');
-      m.classList.remove('flex');
+      m.classList.add('hidden'); m.classList.remove('flex');
+    }
+    function populateSyncModal() {
+      const cfg = loadSyncConfig();
+      document.getElementById('input-sync-url').value = cfg.url || '';
+      document.getElementById('input-sync-key').value = cfg.key || '';
+      document.getElementById('input-sync-code').value = cfg.syncCode || '';
+      document.getElementById('input-sync-auto').checked = Boolean(cfg.autoSync);
+      refreshSyncStatusUI();
     }
 
-    // Global event delegation
+    // Event Delegation
     document.addEventListener('click', (e) => {
       const tabBtn = e.target.closest('[data-tab]');
       if (tabBtn) return switchTab(tabBtn.dataset.tab);
-
       const gotoBtn = e.target.closest('[data-goto]');
       if (gotoBtn) return switchTab(gotoBtn.dataset.goto);
-
       const runBtn = e.target.closest('[data-run-action]');
       if (runBtn) return executeAction(runBtn.dataset.runAction);
-
       const filterBtn = e.target.closest('[data-filter]');
-      if (filterBtn) {
-        currentFilter = filterBtn.dataset.filter;
-        renderActions();
-        lucide.createIcons();
-        return;
-      }
-
+      if (filterBtn) { currentFilter = filterBtn.dataset.filter; renderActions(); lucide.createIcons(); return; }
+      const nfBtn = e.target.closest('[data-note-filter]');
+      if (nfBtn) { currentNoteFilter = nfBtn.dataset.noteFilter; renderKnowledge(); lucide.createIcons(); return; }
       const delAct = e.target.closest('[data-delete-action]');
-      if (delAct) {
-        state.actions = state.actions.filter(a => a.id !== delAct.dataset.deleteAction);
-        saveState();
-        renderActions();
-        lucide.createIcons();
-        showToast('已删除该自定义行动', 'info');
-        return;
-      }
-
+      if (delAct) { state.actions = state.actions.filter(a => a.id !== delAct.dataset.deleteAction); saveState(); renderActions(); lucide.createIcons(); return; }
       const bookStep = e.target.closest('[data-book-step]');
-      if (bookStep) {
-        const [id, step] = bookStep.dataset.bookStep.split(':');
-        return advanceBook(id, Number(step));
-      }
-
+      if (bookStep) { const [id, step] = bookStep.dataset.bookStep.split(':'); return advanceBook(id, Number(step)); }
       const delBook = e.target.closest('[data-delete-book]');
-      if (delBook) {
-        state.books = state.books.filter(b => b.id !== delBook.dataset.deleteBook);
-        saveState();
-        renderBooksAndAchievements();
-        lucide.createIcons();
-        showToast('已从书架移除', 'info');
+      if (delBook) { state.books = state.books.filter(b => b.id !== delBook.dataset.deleteBook); saveState(); renderKnowledge(); lucide.createIcons(); return; }
+      const delInbox = e.target.closest('[data-del-inbox]');
+      if (delInbox) { state.inbox = state.inbox.filter(i => i.id !== delInbox.dataset.delInbox); saveState(); renderExecution(); renderHeaderAndStats(); lucide.createIcons(); return; }
+      const promote = e.target.closest('[data-promote-inbox]');
+      if (promote) {
+        if (state.todayTasks.length >= 5) return showToast('今日封闭清单已满 5 件！先完成或移除 1 件再加入。', 'warn');
+        const idx = state.inbox.findIndex(i => i.id === promote.dataset.promoteInbox);
+        if (idx >= 0) {
+          const item = state.inbox.splice(idx, 1)[0];
+          state.todayTasks.push({ id: item.id, title: item.title, attr: item.attr, done: false });
+          saveState(); renderExecution(); renderHeaderAndStats(); lucide.createIcons();
+          showToast('已加入今日封闭清单', 'success');
+        }
         return;
       }
-
+      const toggleToday = e.target.closest('[data-toggle-today]');
+      if (toggleToday) {
+        const t = state.todayTasks.find(x => x.id === toggleToday.dataset.toggleToday);
+        if (t && !t.done) {
+          t.done = true;
+          const mult = getMoodMultiplier();
+          const xp = Math.round(20 * mult);
+          const gain = Math.round(18 * mult);
+          state.attrs[t.attr] = (state.attrs[t.attr] || 0) + gain;
+          applyXp(xp); updateStreak();
+          addLogEntry(`完成今日清单：${t.title}`, t.attr, gain, xp, 0, mult);
+          checkAchievements(); saveState(); renderAll();
+          showToast(`✅ 完成「${t.title}」：+${gain} ${ATTR_META[t.attr].label} · +${xp} XP`, 'success');
+        } else if (t) {
+          t.done = false; saveState(); renderExecution(); renderHeaderAndStats(); lucide.createIcons();
+        }
+        return;
+      }
+      const delToday = e.target.closest('[data-del-today]');
+      if (delToday) {
+        if (pomoTaskId === delToday.dataset.delToday) pomoTaskId = null;
+        state.todayTasks = state.todayTasks.filter(t => t.id !== delToday.dataset.delToday);
+        saveState(); renderExecution(); renderHeaderAndStats(); lucide.createIcons(); return;
+      }
+      const focusBtn = e.target.closest('[data-focus-task]');
+      if (focusBtn) {
+        pomoTaskId = focusBtn.dataset.focusTask;
+        updatePomoUI();
+        showToast('已绑定到番茄钟，点击「开始专注」吧！', 'info');
+        return;
+      }
+      const presetBtn = e.target.closest('[data-pomo-preset]');
+      if (presetBtn) {
+        if (pomoInterval) { clearInterval(pomoInterval); pomoInterval = null; }
+        pomoRunning = false;
+        pomoTotalMinutes = Number(presetBtn.dataset.pomoPreset);
+        pomoSecondsLeft = pomoTotalMinutes * 60;
+        updatePomoUI();
+        return;
+      }
+      const toggleWeek = e.target.closest('[data-toggle-week]');
+      if (toggleWeek) {
+        const [gid, widx] = toggleWeek.dataset.toggleWeek.split(':');
+        const g = state.goals.find(x => x.id === gid);
+        if (g) {
+          if (!Array.isArray(g.weeks) || g.weeks.length !== 12) g.weeks = Array(12).fill(false);
+          const idx = Number(widx);
+          g.weeks[idx] = !g.weeks[idx];
+          if (g.weeks[idx]) {
+            state.attrs[g.attr] = (state.attrs[g.attr] || 0) + 15;
+            applyXp(20); updateStreak();
+            addLogEntry(`12周目标打卡：${g.title} (W${idx + 1})`, g.attr, 15, 20);
+            showToast(`🎯 W${idx + 1} 已点亮！+15 ${ATTR_META[g.attr].label} · +20 XP`, 'success');
+          }
+          checkAchievements(); saveState(); renderAll();
+        }
+        return;
+      }
+      const delGoal = e.target.closest('[data-del-goal]');
+      if (delGoal) { state.goals = state.goals.filter(g => g.id !== delGoal.dataset.delGoal); saveState(); renderGoals(); renderHeaderAndStats(); lucide.createIcons(); return; }
+      const delNote = e.target.closest('[data-del-note]');
+      if (delNote) { state.notes = state.notes.filter(n => n.id !== delNote.dataset.delNote); saveState(); renderKnowledge(); renderHeaderAndStats(); lucide.createIcons(); return; }
+      const delRev = e.target.closest('[data-del-review]');
+      if (delRev) { state.reviews = state.reviews.filter(r => r.id !== delRev.dataset.delReview); saveState(); renderReviews(); renderHeaderAndStats(); lucide.createIcons(); return; }
       const closeBtn = e.target.closest('[data-close]');
       if (closeBtn) return closeModal(closeBtn.dataset.close);
     });
 
+    // Pomodoro Controls
+    document.getElementById('btn-pomo-toggle').addEventListener('click', () => {
+      if (pomoRunning) {
+        clearInterval(pomoInterval); pomoInterval = null; pomoRunning = false;
+      } else {
+        pomoRunning = true;
+        pomoInterval = setInterval(() => {
+          pomoSecondsLeft -= 1;
+          if (pomoSecondsLeft <= 0) completePomodoro();
+          else updatePomoUI();
+        }, 1000);
+      }
+      updatePomoUI();
+    });
+    document.getElementById('btn-pomo-reset').addEventListener('click', () => {
+      if (pomoInterval) { clearInterval(pomoInterval); pomoInterval = null; }
+      pomoRunning = false; pomoSecondsLeft = pomoTotalMinutes * 60; updatePomoUI();
+    });
+    document.getElementById('btn-pomo-finish-now').addEventListener('click', completePomodoro);
+
+    // Header & Modal Buttons
     document.getElementById('btn-new-day').addEventListener('click', () => {
-      state.player.day += 1;
       state.player.energy = 100;
       state.player.focus = 100;
       state.player.mood = Math.min(100, Math.max(85, state.player.mood + 15));
-      saveState();
-      renderAll();
-      showToast(`🌅 进入第 ${state.player.day} 天！体力与专注已完全恢复`, 'success');
+      if (!state.player.lastResetDate) state.player.lastResetDate = todayKey();
+      saveState(); renderAll();
+      showToast('☕ 已手动休息恢复！体力与专注已补满（跨天会自动进入下一天）', 'success');
     });
-
     document.getElementById('btn-open-add-action').addEventListener('click', () => openModal('modal-action'));
     document.getElementById('btn-open-add-action-2').addEventListener('click', () => openModal('modal-action'));
     document.getElementById('btn-open-add-book').addEventListener('click', () => openModal('modal-book'));
+    document.getElementById('btn-open-add-note').addEventListener('click', () => openModal('modal-note'));
+    document.getElementById('btn-open-add-goal').addEventListener('click', () => {
+      if (state.goals.length >= 3) return showToast('建议同时只聚焦 3 个核心季度目标！可先移除已完成的。', 'warn');
+      openModal('modal-goal');
+    });
     document.getElementById('btn-open-profile').addEventListener('click', () => {
       document.getElementById('input-profile-name').value = state.player.name;
       openModal('modal-profile');
+    });
+    document.getElementById('btn-open-sync').addEventListener('click', () => { populateSyncModal(); openModal('modal-sync'); });
+
+    // Forms
+    document.getElementById('form-add-inbox').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const input = document.getElementById('input-inbox-title');
+      const title = input.value.trim();
+      if (!title) return;
+      state.inbox.unshift({ id: 'task-' + Date.now(), title, attr: document.getElementById('input-inbox-attr').value || 'career' });
+      input.value = '';
+      saveState(); renderExecution(); renderHeaderAndStats(); lucide.createIcons();
+      showToast('已捕获到单一收件箱', 'info');
     });
 
     document.getElementById('form-add-action').addEventListener('submit', (e) => {
@@ -1470,120 +1881,87 @@ with check (true);</pre>
       const fd = new FormData(e.target);
       const attr = fd.get('attr');
       state.actions.unshift({
-        id: 'act-' + Date.now(),
-        title: String(fd.get('title')).trim(),
-        attr,
+        id: 'act-' + Date.now(), title: String(fd.get('title')).trim(), attr,
         duration: String(fd.get('duration')).trim() || '30m',
-        attrGain: Number(fd.get('attrGain')) || 15,
-        xp: Number(fd.get('xp')) || 15,
-        cash: Number(fd.get('cash')) || 0,
-        energyDelta: Number(fd.get('energyDelta')) || 0,
-        focusDelta: Number(fd.get('focusDelta')) || 0,
-        moodDelta: Number(fd.get('moodDelta')) || 0,
-        icon: ATTR_META[attr].icon,
-        builtin: false
+        attrGain: Number(fd.get('attrGain')) || 15, xp: Number(fd.get('xp')) || 15, cash: Number(fd.get('cash')) || 0,
+        energyDelta: Number(fd.get('energyDelta')) || 0, focusDelta: Number(fd.get('focusDelta')) || 0, moodDelta: Number(fd.get('moodDelta')) || 0,
+        icon: ATTR_META[attr].icon, builtin: false
       });
-      e.target.reset();
-      closeModal('modal-action');
-      saveState();
-      renderAll();
-      showToast('已创建新行动！', 'success');
+      e.target.reset(); closeModal('modal-action'); saveState(); renderAll(); showToast('已创建新行动！', 'success');
+    });
+
+    document.getElementById('form-add-goal').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      state.goals.push({
+        id: 'goal-' + Date.now(), title: String(fd.get('title')).trim(), kr: String(fd.get('kr')).trim(),
+        attr: fd.get('attr'), weeks: Array(12).fill(false)
+      });
+      e.target.reset(); closeModal('modal-goal'); saveState(); renderAll(); showToast('🎯 新 12 周核心目标已启动！', 'success');
+    });
+
+    document.getElementById('form-add-note').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const type = fd.get('type');
+      const xp = (NOTE_TYPES[type] || NOTE_TYPES.fleeting).xp;
+      state.notes.unshift({ id: 'note-' + Date.now(), type, title: String(fd.get('title')).trim(), body: String(fd.get('body')).trim(), date: todayKey() });
+      state.attrs.knowledge += xp;
+      applyXp(xp); updateStreak();
+      addLogEntry(`新增${(NOTE_TYPES[type] || NOTE_TYPES.fleeting).label}笔记：${String(fd.get('title')).trim()}`, 'knowledge', xp, xp);
+      e.target.reset(); closeModal('modal-note'); checkAchievements(); saveState(); renderAll();
+      showToast(`📝 已存入卡片盒！+${xp} 知识 · +${xp} XP`, 'success');
     });
 
     document.getElementById('form-add-book').addEventListener('submit', (e) => {
       e.preventDefault();
       const fd = new FormData(e.target);
-      state.books.unshift({
-        id: 'book-' + Date.now(),
-        title: String(fd.get('title')).trim(),
-        author: String(fd.get('author')).trim(),
-        readPages: 0,
-        totalPages: Math.max(10, Number(fd.get('totalPages')) || 200),
-        rewarded: false
+      state.books.unshift({ id: 'book-' + Date.now(), title: String(fd.get('title')).trim(), author: String(fd.get('author')).trim(), readPages: 0, totalPages: Math.max(10, Number(fd.get('totalPages')) || 200), rewarded: false });
+      e.target.reset(); closeModal('modal-book'); saveState(); renderAll(); showToast('书籍已上架！', 'success');
+    });
+
+    document.getElementById('form-energy-audit').addEventListener('input', (e) => {
+      if (['physical', 'emotional', 'mental', 'spiritual'].includes(e.target.name)) {
+        document.getElementById('val-ea-' + e.target.name).textContent = e.target.value;
+      }
+    });
+    document.getElementById('form-energy-audit').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      state.energyAudit = {
+        physical: Number(fd.get('physical')), emotional: Number(fd.get('emotional')),
+        mental: Number(fd.get('mental')), spiritual: Number(fd.get('spiritual')),
+        ritual: String(fd.get('ritual')).trim(), date: todayKey()
+      };
+      state.attrs.mind += 15; applyXp(15); updateStreak();
+      addLogEntry('完成四维能量审计', 'mind', 15, 15);
+      checkAchievements(); saveState(); renderAll(); showToast('💗 能量审计已保存！+15 心境 · +15 XP', 'success');
+    });
+
+    document.getElementById('form-grai-review').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      state.reviews.unshift({
+        id: 'rev-' + Date.now(), period: fd.get('period'), goal: String(fd.get('goal')).trim(),
+        result: String(fd.get('result')).trim(), analysis: String(fd.get('analysis')).trim(), insight: String(fd.get('insight')).trim(), date: todayKey()
       });
-      e.target.reset();
-      closeModal('modal-book');
-      saveState();
-      renderAll();
-      showToast('书籍已上架！', 'success');
+      state.attrs.mind += 20; applyXp(25); updateStreak();
+      addLogEntry(`完成${fd.get('period')}`, 'mind', 20, 25);
+      e.target.reset(); checkAchievements(); saveState(); renderAll(); showToast('🧭 复盘已存档！+20 心境 · +25 XP', 'success');
     });
 
     document.getElementById('form-profile').addEventListener('submit', (e) => {
       e.preventDefault();
       const name = document.getElementById('input-profile-name').value.trim();
-      if (name) {
-        state.player.name = name;
-        saveState();
-        renderHeaderAndStats();
-        showToast('角色昵称已更新', 'success');
-      }
+      if (name) { state.player.name = name; saveState(); renderHeaderAndStats(); showToast('角色昵称已更新', 'success'); }
       closeModal('modal-profile');
     });
 
-    document.getElementById('btn-export-json').addEventListener('click', () => {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `life-os-backup-${todayKey()}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
-      showToast('已导出 JSON 备份文件', 'success');
-    });
-
-    document.getElementById('input-import-json').addEventListener('change', (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          const parsed = JSON.parse(reader.result);
-          if (parsed && parsed.player && parsed.attrs) {
-            state = Object.assign(createDefaultState(), parsed);
-            saveState();
-            renderAll();
-            showToast('备份导入成功！', 'success');
-          } else {
-            showToast('文件格式不正确', 'warn');
-          }
-        } catch {
-          showToast('无法解析该 JSON 文件', 'warn');
-        }
-      };
-      reader.readAsText(file);
-    });
-
-    let resetArmed = false;
-    document.getElementById('btn-reset-all').addEventListener('click', (e) => {
-      const btn = e.currentTarget;
-      if (!resetArmed) {
-        resetArmed = true;
-        btn.textContent = '再点一次确认重置';
-        setTimeout(() => {
-          resetArmed = false;
-          btn.innerHTML = '<i data-lucide="trash-2" class="h-3.5 w-3.5"></i>重置存档';
-          lucide.createIcons();
-        }, 3000);
-        return;
-      }
-      state = createDefaultState();
-      resetArmed = false;
-      btn.innerHTML = '<i data-lucide="trash-2" class="h-3.5 w-3.5"></i>重置存档';
-      saveState();
-      renderAll();
-      showToast('已重置为初始状态', 'info');
-    });
-
-    document.getElementById('btn-open-sync').addEventListener('click', () => {
-      populateSyncModal();
-      openModal('modal-sync');
-    });
-
+    // Sync Form & Buttons
     document.getElementById('btn-gen-sync-code').addEventListener('click', () => {
-      const part = () => Math.random().toString(36).slice(2, 6);
-      document.getElementById('input-sync-code').value = `life-${part()}-${part()}`;
+      const p = () => Math.random().toString(36).slice(2, 6);
+      document.getElementById('input-sync-code').value = `life-${p()}-${p()}`;
     });
-
     document.getElementById('form-sync-config').addEventListener('submit', async (e) => {
       e.preventDefault();
       const cfg = loadSyncConfig();
@@ -1591,91 +1969,93 @@ with check (true);</pre>
       cfg.key = document.getElementById('input-sync-key').value.trim();
       cfg.syncCode = document.getElementById('input-sync-code').value.trim();
       cfg.autoSync = document.getElementById('input-sync-auto').checked;
-      saveSyncConfig(cfg);
-      restartSyncPolling();
-      if (!isSyncConfigured(cfg)) {
-        refreshSyncStatusUI();
-        showToast('请完整填写 URL、Key 和同步口令', 'warn');
-        return;
-      }
+      saveSyncConfig(cfg); restartSyncPolling();
+      if (!isSyncConfigured(cfg)) { refreshSyncStatusUI(); return showToast('请完整填写 URL、Key 和同步口令', 'warn'); }
       await smartSync({ silent: false });
     });
-
     document.getElementById('btn-sync-push').addEventListener('click', async () => {
       const cfg = loadSyncConfig();
       cfg.url = normalizeSupabaseUrl(document.getElementById('input-sync-url').value);
       cfg.key = document.getElementById('input-sync-key').value.trim();
       cfg.syncCode = document.getElementById('input-sync-code').value.trim();
       cfg.autoSync = document.getElementById('input-sync-auto').checked;
-      saveSyncConfig(cfg);
-      restartSyncPolling();
-      await pushToCloud({ silent: false });
+      saveSyncConfig(cfg); restartSyncPolling(); await pushToCloud({ silent: false });
     });
-
     document.getElementById('btn-sync-pull').addEventListener('click', async () => {
       const cfg = loadSyncConfig();
       cfg.url = normalizeSupabaseUrl(document.getElementById('input-sync-url').value);
       cfg.key = document.getElementById('input-sync-key').value.trim();
       cfg.syncCode = document.getElementById('input-sync-code').value.trim();
       cfg.autoSync = document.getElementById('input-sync-auto').checked;
-      saveSyncConfig(cfg);
-      restartSyncPolling();
-      await pullFromCloud({ silent: false, force: true });
+      saveSyncConfig(cfg); restartSyncPolling(); await pullFromCloud({ silent: false, force: true });
     });
-
     document.getElementById('btn-sync-disconnect').addEventListener('click', () => {
       saveSyncConfig({ url: '', key: '', syncCode: '', autoSync: false, lastSyncedAt: null });
-      restartSyncPolling();
-      populateSyncModal();
-      showToast('已清除本地云同步配置', 'info');
+      restartSyncPolling(); populateSyncModal(); showToast('已清除本地云同步配置', 'info');
     });
-
     document.getElementById('btn-copy-sql').addEventListener('click', () => {
       const text = document.getElementById('supabase-sql-block').innerText;
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(() => showToast('SQL 已复制到剪贴板', 'success')).catch(() => fallbackCopy(text));
-      } else {
-        fallbackCopy(text);
-      }
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(() => showToast('SQL 已复制', 'success')).catch(() => fallbackCopy(text));
+      else fallbackCopy(text);
     });
-
     function fallbackCopy(text) {
-      const ta = document.createElement('textarea');
-      ta.value = text;
-      document.body.appendChild(ta);
-      ta.select();
-      try {
-        document.execCommand('copy');
-        showToast('SQL 已复制到剪贴板', 'success');
-      } catch {
-        showToast('请手动选中 SQL 复制', 'warn');
-      }
+      const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); showToast('SQL 已复制', 'success'); } catch { showToast('请手动选中 SQL 复制', 'warn'); }
       ta.remove();
     }
 
-    document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible') {
-        const cfg = loadSyncConfig();
-        if (cfg.autoSync && isSyncConfigured(cfg)) {
-          pullFromCloud({ silent: true, force: false });
-        }
+    // Export / Import / Reset
+    document.getElementById('btn-export-json').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = `life-os-backup-${todayKey()}.json`; a.click(); URL.revokeObjectURL(url);
+      showToast('已导出 JSON 备份文件', 'success');
+    });
+    document.getElementById('input-import-json').addEventListener('change', (e) => {
+      const file = e.target.files[0]; if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (parsed && parsed.player && parsed.attrs) { state = migrateState(parsed); saveState(); renderAll(); showToast('备份导入成功！', 'success'); }
+          else showToast('文件格式不正确', 'warn');
+        } catch { showToast('无法解析该 JSON 文件', 'warn'); }
+      };
+      reader.readAsText(file);
+    });
+    let resetArmed = false;
+    document.getElementById('btn-reset-all').addEventListener('click', (e) => {
+      const btn = e.currentTarget;
+      if (!resetArmed) {
+        resetArmed = true; btn.textContent = '再点一次确认重置';
+        setTimeout(() => { resetArmed = false; btn.innerHTML = '<i data-lucide="trash-2" class="h-3.5 w-3.5"></i>重置存档'; lucide.createIcons(); }, 3000);
+        return;
       }
+      state = createDefaultState(); resetArmed = false;
+      btn.innerHTML = '<i data-lucide="trash-2" class="h-3.5 w-3.5"></i>重置存档';
+      saveState(); renderAll(); showToast('已重置为初始状态', 'info');
     });
 
-    window.addEventListener('DOMContentLoaded', () => {
-      renderAll();
-      refreshSyncStatusUI();
-      restartSyncPolling();
-      const cfg = loadSyncConfig();
-      if (cfg.autoSync && isSyncConfigured(cfg)) {
-        pullFromCloud({ silent: true, force: false });
+    // Lifecycle
+    document.addEventListener('visibilitychange', async () => {
+      if (document.visibilityState === 'visible') {
+        const cfg = loadSyncConfig();
+        if (cfg.autoSync && isSyncConfigured(cfg)) await pullFromCloud({ silent: true, force: false });
+        checkNewDayAutoReset({ announce: true });
       }
+    });
+    window.addEventListener('DOMContentLoaded', async () => {
+      renderAll(); refreshSyncStatusUI(); restartSyncPolling();
+      const cfg = loadSyncConfig();
+      if (cfg.autoSync && isSyncConfigured(cfg)) await pullFromCloud({ silent: true, force: false });
+      checkNewDayAutoReset({ announce: true });
+      setInterval(() => { if (document.visibilityState === 'visible') checkNewDayAutoReset({ announce: true }); }, 60000);
     });
   </script>
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js?v=1.1').catch(() => {});
+        navigator.serviceWorker.register('./sw.js?v=2.0').catch(() => {});
       });
     }
   </script>
