@@ -69,7 +69,7 @@
           <i data-lucide="compass" class="h-5 w-5 text-white"></i>
         </div>
         <div class="min-w-0">
-          <h1 class="truncate text-base font-bold tracking-tight text-white">Life OS <span class="text-xs font-semibold text-sky-400">v2.0</span></h1>
+          <h1 class="truncate text-base font-bold tracking-tight text-white">Life OS <span class="text-xs font-semibold text-sky-400">v2.1</span></h1>
           <p class="truncate text-[11px] text-slate-400">人生操作系统 · 捕捉 · 专注 · 目标 · 知识 · 复盘</p>
         </div>
       </div>
@@ -276,8 +276,11 @@
       <section class="glass-card rounded-2xl p-4 sm:p-5">
         <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h3 class="text-sm font-bold text-white">快捷打卡</h3>
-            <p class="text-[11px] text-slate-400">点击即刻记录你刚刚完成的事，实时结算属性与收益</p>
+            <div class="flex items-center gap-2">
+              <h3 class="text-sm font-bold text-white">快捷打卡</h3>
+              <span id="quick-actions-progress" class="rounded-full bg-slate-800 border border-slate-700 px-2 py-0.5 text-[10px] font-semibold text-slate-300">今日 0 / 6</span>
+            </div>
+            <p class="text-[11px] text-slate-400">绿框代表今日已打卡，蓝框代表待完成（支持同日重复打卡）</p>
           </div>
           <button id="btn-open-add-action" class="inline-flex items-center gap-1.5 rounded-lg bg-sky-500/20 px-3 py-1.5 text-xs font-semibold text-sky-300 border border-sky-500/35 transition hover:bg-sky-500/30">
             <i data-lucide="plus" class="h-3.5 w-3.5"></i>自定义行动
@@ -877,6 +880,7 @@ with check (true);</pre>
         energyAudit: null,
         logs: [],
         dailyXp: {},
+        dailyActionCounts: {},
         unlockedAchievements: [],
         updatedAt: new Date().toISOString()
       };
@@ -894,6 +898,7 @@ with check (true);</pre>
       if (!Array.isArray(merged.reviews)) merged.reviews = [];
       if (!merged.dailyPomodoros) merged.dailyPomodoros = {};
       if (!merged.dailyXp) merged.dailyXp = {};
+      if (!merged.dailyActionCounts) merged.dailyActionCounts = {};
       if (!Array.isArray(merged.unlockedAchievements)) merged.unlockedAchievements = [];
       return merged;
     }
@@ -1226,6 +1231,10 @@ with check (true);</pre>
       state.attrs[act.attr] = (state.attrs[act.attr] || 0) + finalAttr;
       applyXp(finalXp);
       updateStreak();
+      const tk = todayKey();
+      if (!state.dailyActionCounts) state.dailyActionCounts = {};
+      if (!state.dailyActionCounts[tk]) state.dailyActionCounts[tk] = {};
+      state.dailyActionCounts[tk][act.id] = (state.dailyActionCounts[tk][act.id] || 0) + 1;
       addLogEntry(act.title, act.attr, finalAttr, finalXp, act.cash, mult);
       checkAchievements();
       saveState();
@@ -1531,35 +1540,73 @@ with check (true);</pre>
       }).join('') : '<p class="py-10 text-center text-xs text-slate-400">还没设定 12 周核心目标。点击右上角新增（建议不超过 3 个，聚焦才容易达成）。</p>';
     }
 
+    function getTodayActionCount(actionId) {
+      const tk = todayKey();
+      return (state.dailyActionCounts && state.dailyActionCounts[tk] && state.dailyActionCounts[tk][actionId]) || 0;
+    }
+
     function actionCardHtml(act, showDelete = false) {
       const meta = ATTR_META[act.attr] || ATTR_META.knowledge;
+      const doneCount = getTodayActionCount(act.id);
+      const isDone = doneCount > 0;
       const pills = [
-        `<span class="rounded bg-slate-800 px-1.5 py-0.5 text-[10px] font-medium" style="color:${meta.color}">+${act.attrGain} ${meta.label}</span>`,
-        `<span class="rounded bg-slate-800 px-1.5 py-0.5 text-[10px] font-medium text-sky-300">+${act.xp} XP</span>`
+        `<span class="rounded bg-slate-800/90 px-1.5 py-0.5 text-[10px] font-medium" style="color:${meta.color}">+${act.attrGain} ${meta.label}</span>`,
+        `<span class="rounded bg-slate-800/90 px-1.5 py-0.5 text-[10px] font-medium text-sky-300">+${act.xp} XP</span>`
       ];
       if (act.cash > 0) pills.push(`<span class="rounded bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-medium text-emerald-300">+¥${act.cash}</span>`);
-      if (act.energyDelta !== 0) pills.push(`<span class="rounded bg-slate-800 px-1.5 py-0.5 text-[10px] text-slate-300">体力 ${act.energyDelta > 0 ? '+' : ''}${act.energyDelta}</span>`);
+      if (act.energyDelta !== 0) pills.push(`<span class="rounded bg-slate-800/90 px-1.5 py-0.5 text-[10px] text-slate-300">体力 ${act.energyDelta > 0 ? '+' : ''}${act.energyDelta}</span>`);
+
+      const cardStyle = isDone
+        ? 'border-emerald-500/50 bg-emerald-950/25 shadow-lg shadow-emerald-900/10'
+        : 'border-slate-800 bg-slate-900/75';
+      const iconWrapStyle = isDone
+        ? 'bg-emerald-500/20 text-emerald-300'
+        : 'bg-slate-800';
+      const statusBadge = isDone
+        ? `<span class="inline-flex shrink-0 items-center gap-1 rounded-full border border-emerald-400/40 bg-emerald-500/20 px-2 py-0.5 text-[10px] font-semibold text-emerald-300"><i data-lucide="check" class="h-3 w-3"></i>${doneCount > 1 ? `已打卡 ×${doneCount}` : '今日已打卡'}</span>`
+        : `<span class="inline-flex shrink-0 items-center rounded-full border border-slate-700 bg-slate-800/80 px-2 py-0.5 text-[10px] font-medium text-slate-400">待打卡</span>`;
+      const btnStyle = isDone
+        ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40 hover:bg-emerald-600 hover:text-white hover:border-emerald-500'
+        : 'bg-slate-800 text-sky-300 border-slate-700 hover:bg-sky-600 hover:text-white hover:border-sky-500';
+      const btnText = isDone ? '✓ 再打卡一次 (+1)' : '完成打卡';
+
       return `
-        <div class="action-card rounded-xl border border-slate-800 bg-slate-900/75 p-3.5 flex flex-col justify-between gap-3">
+        <div class="action-card rounded-xl border ${cardStyle} p-3.5 flex flex-col justify-between gap-3">
           <div>
             <div class="flex items-start justify-between gap-2">
               <div class="flex items-center gap-2.5 min-w-0">
-                <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-slate-800" style="color:${meta.color}"><i data-lucide="${act.icon || meta.icon}" class="h-4 w-4"></i></div>
+                <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${iconWrapStyle}" style="${isDone ? '' : `color:${meta.color}`}">
+                  <i data-lucide="${isDone ? 'check-circle-2' : (act.icon || meta.icon)}" class="h-4 w-4"></i>
+                </div>
                 <div class="min-w-0">
-                  <h4 class="truncate text-sm font-bold text-white">${act.title}</h4>
+                  <h4 class="truncate text-sm font-bold ${isDone ? 'text-emerald-100' : 'text-white'}">${act.title}</h4>
                   <p class="text-[11px] text-slate-400">${meta.label} · 约 ${act.duration || '30m'}</p>
                 </div>
               </div>
-              ${showDelete && !act.builtin ? `<button data-delete-action="${act.id}" class="rounded p-1 text-slate-500 hover:text-rose-400"><i data-lucide="trash-2" class="h-3.5 w-3.5"></i></button>` : ''}
+              <div class="flex items-center gap-1 shrink-0">
+                ${statusBadge}
+                ${showDelete && !act.builtin ? `<button data-delete-action="${act.id}" class="rounded p-1 text-slate-500 hover:text-rose-400"><i data-lucide="trash-2" class="h-3.5 w-3.5"></i></button>` : ''}
+              </div>
             </div>
             <div class="mt-2.5 flex flex-wrap gap-1.5">${pills.join('')}</div>
           </div>
-          <button data-run-action="${act.id}" class="w-full rounded-lg bg-slate-800 py-1.5 text-xs font-semibold text-sky-300 border border-slate-700 transition hover:bg-sky-600 hover:text-white hover:border-sky-500">完成打卡</button>
+          <button data-run-action="${act.id}" class="w-full rounded-lg border py-1.5 text-xs font-semibold transition ${btnStyle}">${btnText}</button>
         </div>`;
     }
 
     function renderActions() {
-      document.getElementById('quick-actions-grid').innerHTML = state.actions.slice(0, 6).map(a => actionCardHtml(a, false)).join('');
+      const quickList = state.actions.slice(0, 6);
+      const doneQuickCount = quickList.filter(a => getTodayActionCount(a.id) > 0).length;
+      const progEl = document.getElementById('quick-actions-progress');
+      if (progEl) {
+        progEl.textContent = `今日 ${doneQuickCount} / ${quickList.length}`;
+        progEl.className = doneQuickCount === quickList.length && quickList.length > 0
+          ? 'rounded-full bg-emerald-500/20 border border-emerald-400/40 px-2 py-0.5 text-[10px] font-semibold text-emerald-300'
+          : doneQuickCount > 0
+            ? 'rounded-full bg-sky-500/20 border border-sky-400/40 px-2 py-0.5 text-[10px] font-semibold text-sky-300'
+            : 'rounded-full bg-slate-800 border border-slate-700 px-2 py-0.5 text-[10px] font-semibold text-slate-300';
+      }
+      document.getElementById('quick-actions-grid').innerHTML = quickList.map(a => actionCardHtml(a, false)).join('');
       const filters = [{ key: 'all', label: '全部' }, ...Object.entries(ATTR_META).map(([k, m]) => ({ key: k, label: m.label }))];
       document.getElementById('action-filters').innerHTML = filters.map(f => `<button data-filter="${f.key}" class="rounded-lg px-3 py-1 text-xs font-semibold transition border ${currentFilter === f.key ? 'bg-sky-500/20 border-sky-500/40 text-sky-300' : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-white'}">${f.label}</button>`).join('');
       const filtered = currentFilter === 'all' ? state.actions : state.actions.filter(a => a.attr === currentFilter);
@@ -2055,7 +2102,7 @@ with check (true);</pre>
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js?v=2.0').catch(() => {});
+        navigator.serviceWorker.register('./sw.js?v=2.1').catch(() => {});
       });
     }
   </script>
