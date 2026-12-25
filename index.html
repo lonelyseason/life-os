@@ -1,0 +1,1633 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#090d16" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Life OS" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <title>Life OS — 人生操作系统</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+      background-color: #090d16;
+      color: #e2e8f0;
+    }
+    .glass-card {
+      background: linear-gradient(145deg, rgba(17, 24, 39, 0.92), rgba(15, 23, 42, 0.85));
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.35);
+    }
+    .stat-bar-fill {
+      transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .tab-btn.active {
+      background: linear-gradient(90deg, rgba(56, 189, 248, 0.2), rgba(129, 140, 248, 0.2));
+      border-color: rgba(56, 189, 248, 0.45);
+      color: #f8fafc;
+    }
+    .action-card {
+      transition: transform 0.18s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .action-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(56, 189, 248, 0.4);
+      box-shadow: 0 10px 24px rgba(14, 165, 233, 0.12);
+    }
+    .toast-enter {
+      animation: slideUp 0.28s ease-out forwards;
+    }
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(16px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .heatmap-cell {
+      transition: transform 0.15s ease;
+    }
+    .heatmap-cell:hover {
+      transform: scale(1.25);
+    }
+  </style>
+</head>
+<body class="min-h-screen overflow-x-hidden pb-16">
+  <!-- Header -->
+  <header class="sticky top-0 z-30 border-b border-slate-800/80 bg-[#090d16]/90 backdrop-blur-md">
+    <div class="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-sky-500 to-indigo-600 shadow-lg shadow-sky-500/20">
+          <i data-lucide="compass" class="h-5 w-5 text-white"></i>
+        </div>
+        <div class="min-w-0">
+          <h1 class="truncate text-base font-bold tracking-tight text-white">Life OS <span class="text-xs font-medium text-sky-400">v1.0</span></h1>
+          <p class="truncate text-[11px] text-slate-400">人生操作系统 · 让每一次努力都可视化</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="btn-open-sync" class="inline-flex items-center gap-1.5 rounded-lg border border-sky-500/35 bg-sky-500/10 px-2.5 py-1.5 text-xs font-medium text-sky-300 transition hover:bg-sky-500/20" title="Supabase 多端云同步">
+          <i data-lucide="cloud" class="h-3.5 w-3.5"></i>
+          <span id="sync-status-label" class="hidden sm:inline">云同步</span>
+          <span id="sync-status-dot" class="h-2 w-2 rounded-full bg-slate-500"></span>
+        </button>
+        <button id="btn-new-day" class="inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/35 bg-emerald-500/15 px-3 py-1.5 text-xs font-semibold text-emerald-300 transition hover:bg-emerald-500/25">
+          <i data-lucide="sunrise" class="h-3.5 w-3.5"></i>
+          <span class="hidden sm:inline">新的一天（恢复状态）</span>
+          <span class="sm:hidden">恢复</span>
+        </button>
+        <button id="btn-open-profile" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800/80 px-2.5 py-1.5 text-xs font-medium text-slate-200 transition hover:border-slate-500">
+          <i data-lucide="user-cog" class="h-3.5 w-3.5"></i>
+          <span id="header-name" class="hidden sm:inline">行者</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <nav class="mx-auto flex max-w-6xl items-center gap-1.5 overflow-x-auto px-4 pb-2.5 no-scrollbar">
+      <button data-tab="dashboard" class="tab-btn active shrink-0 rounded-lg border border-transparent px-3 py-1.5 text-xs font-semibold text-slate-300 transition hover:text-white">
+        <span class="inline-flex items-center gap-1.5"><i data-lucide="layout-dashboard" class="h-3.5 w-3.5"></i>总览</span>
+      </button>
+      <button data-tab="actions" class="tab-btn shrink-0 rounded-lg border border-transparent px-3 py-1.5 text-xs font-semibold text-slate-300 transition hover:text-white">
+        <span class="inline-flex items-center gap-1.5"><i data-lucide="zap" class="h-3.5 w-3.5"></i>行动大厅</span>
+      </button>
+      <button data-tab="books" class="tab-btn shrink-0 rounded-lg border border-transparent px-3 py-1.5 text-xs font-semibold text-slate-300 transition hover:text-white">
+        <span class="inline-flex items-center gap-1.5"><i data-lucide="book-open" class="h-3.5 w-3.5"></i>书架与成就</span>
+      </button>
+      <button data-tab="timeline" class="tab-btn shrink-0 rounded-lg border border-transparent px-3 py-1.5 text-xs font-semibold text-slate-300 transition hover:text-white">
+        <span class="inline-flex items-center gap-1.5"><i data-lucide="history" class="h-3.5 w-3.5"></i>成长日志</span>
+      </button>
+    </nav>
+  </header>
+
+  <!-- Main Content -->
+  <main class="mx-auto max-w-6xl space-y-5 px-4 pt-5">
+    <!-- Top Status Banner (always visible) -->
+    <section class="glass-card rounded-2xl p-4 sm:p-5">
+      <div class="grid grid-cols-1 gap-5 lg:grid-cols-12 lg:items-center">
+        <!-- Character Level & KPI -->
+        <div class="lg:col-span-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <div class="flex items-center gap-2">
+                <span id="player-title" class="rounded-md bg-sky-500/20 px-2 py-0.5 text-[11px] font-semibold text-sky-300 border border-sky-500/30">Lv.1 启程者</span>
+                <span id="mood-buff-badge" class="rounded-md bg-amber-500/20 px-2 py-0.5 text-[11px] font-semibold text-amber-300 border border-amber-500/30">状态加成 1.2×</span>
+              </div>
+              <h2 class="mt-1.5 text-xl font-bold text-white"><span id="player-name">行者</span> 的人生面板</h2>
+            </div>
+            <div class="text-right">
+              <div class="text-[11px] text-slate-400">总资产 Wealth</div>
+              <div id="player-cash" class="text-lg font-extrabold text-emerald-400">¥0</div>
+            </div>
+          </div>
+
+          <!-- Overall XP Bar -->
+          <div>
+            <div class="mb-1 flex justify-between text-xs">
+              <span class="font-medium text-slate-300">总经验 <span id="player-xp-text" class="text-sky-300 font-semibold">0 / 100 XP</span></span>
+              <span id="player-xp-pct" class="text-slate-400">0%</span>
+            </div>
+            <div class="h-2.5 w-full overflow-hidden rounded-full bg-slate-800">
+              <div id="player-xp-bar" class="stat-bar-fill h-full rounded-full bg-gradient-to-r from-sky-500 via-indigo-500 to-fuchsia-500" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-3 text-xs text-slate-400">
+            <span class="inline-flex items-center gap-1"><i data-lucide="calendar-days" class="h-3.5 w-3.5 text-sky-400"></i>第 <strong id="player-day" class="text-slate-200">1</strong> 天</span>
+            <span class="inline-flex items-center gap-1"><i data-lucide="flame" class="h-3.5 w-3.5 text-orange-400"></i>连续活跃 <strong id="player-streak" class="text-slate-200">0</strong> 天</span>
+            <span class="inline-flex items-center gap-1"><i data-lucide="check-circle-2" class="h-3.5 w-3.5 text-emerald-400"></i>累计行动 <strong id="player-actions-count" class="text-slate-200">0</strong> 次</span>
+            <span class="inline-flex items-center gap-1"><i data-lucide="trophy" class="h-3.5 w-3.5 text-amber-400"></i>综合评分 <strong id="player-score" class="text-slate-200">100</strong></span>
+          </div>
+        </div>
+
+        <!-- 3 Vital Resource Bars -->
+        <div class="lg:col-span-7 grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <div class="rounded-xl border border-slate-800 bg-slate-900/70 p-3">
+            <div class="mb-1.5 flex items-center justify-between text-xs">
+              <span class="inline-flex items-center gap-1.5 font-semibold text-emerald-300"><i data-lucide="battery-charging" class="h-3.5 w-3.5"></i>体力 Energy</span>
+              <span id="bar-energy-text" class="font-bold text-slate-200">100 / 100</span>
+            </div>
+            <div class="h-2.5 w-full overflow-hidden rounded-full bg-slate-800">
+              <div id="bar-energy" class="stat-bar-fill h-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-400" style="width: 100%"></div>
+            </div>
+            <p class="mt-1.5 text-[11px] text-slate-400">执行工作与运动消耗</p>
+          </div>
+
+          <div class="rounded-xl border border-slate-800 bg-slate-900/70 p-3">
+            <div class="mb-1.5 flex items-center justify-between text-xs">
+              <span class="inline-flex items-center gap-1.5 font-semibold text-sky-300"><i data-lucide="crosshair" class="h-3.5 w-3.5"></i>专注 Focus</span>
+              <span id="bar-focus-text" class="font-bold text-slate-200">100 / 100</span>
+            </div>
+            <div class="h-2.5 w-full overflow-hidden rounded-full bg-slate-800">
+              <div id="bar-focus" class="stat-bar-fill h-full rounded-full bg-gradient-to-r from-sky-500 to-indigo-400" style="width: 100%"></div>
+            </div>
+            <p class="mt-1.5 text-[11px] text-slate-400">阅读、学习与规划消耗</p>
+          </div>
+
+          <div class="rounded-xl border border-slate-800 bg-slate-900/70 p-3">
+            <div class="mb-1.5 flex items-center justify-between text-xs">
+              <span class="inline-flex items-center gap-1.5 font-semibold text-amber-300"><i data-lucide="sparkles" class="h-3.5 w-3.5"></i>状态 Mood</span>
+              <span id="bar-mood-text" class="font-bold text-slate-200">85 / 100</span>
+            </div>
+            <div class="h-2.5 w-full overflow-hidden rounded-full bg-slate-800">
+              <div id="bar-mood" class="stat-bar-fill h-full rounded-full bg-gradient-to-r from-amber-500 to-orange-400" style="width: 85%"></div>
+            </div>
+            <p id="mood-hint" class="mt-1.5 text-[11px] text-amber-300/90">≥80 享 1.2× 经验加成</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW: DASHBOARD -->
+    <section id="view-dashboard" class="space-y-5">
+      <div class="grid grid-cols-1 gap-5 lg:grid-cols-12">
+        <!-- Radar Chart -->
+        <div class="glass-card rounded-2xl p-4 sm:p-5 lg:col-span-5">
+          <div class="mb-3 flex items-center justify-between">
+            <div>
+              <h3 class="text-sm font-bold text-white">五维能力雷达</h3>
+              <p class="text-[11px] text-slate-400">每次记录实时扩张你的成长轮廓</p>
+            </div>
+            <span class="rounded-full bg-slate-800 px-2.5 py-1 text-[11px] font-medium text-slate-300">实时同步</span>
+          </div>
+          <div class="relative h-72 w-full">
+            <canvas id="radarChart"></canvas>
+          </div>
+        </div>
+
+        <!-- 5 Attribute Bars -->
+        <div class="glass-card rounded-2xl p-4 sm:p-5 lg:col-span-7 flex flex-col justify-between">
+          <div>
+            <div class="mb-4 flex items-center justify-between">
+              <div>
+                <h3 class="text-sm font-bold text-white">核心属性明细</h3>
+                <p class="text-[11px] text-slate-400">经验值越高，对应领域等级成长越扎实</p>
+              </div>
+              <button data-goto="actions" class="text-xs font-semibold text-sky-400 hover:text-sky-300">去记录行动 →</button>
+            </div>
+            <div id="attributes-list" class="space-y-3.5"></div>
+          </div>
+
+          <!-- 7-Day Growth Chart -->
+          <div class="mt-5 border-t border-slate-800/80 pt-4">
+            <div class="mb-2 flex items-center justify-between">
+              <h4 class="text-xs font-bold text-slate-200">近 7 天经验产出趋势</h4>
+              <span id="weekly-xp-total" class="text-[11px] font-semibold text-sky-400">本周累计 0 XP</span>
+            </div>
+            <div class="relative h-40 w-full">
+              <canvas id="trendChart"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Actions -->
+      <section class="glass-card rounded-2xl p-4 sm:p-5">
+        <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-bold text-white">快捷打卡</h3>
+            <p class="text-[11px] text-slate-400">点击即刻记录你刚刚完成的事，实时结算属性与收益</p>
+          </div>
+          <button id="btn-open-add-action" class="inline-flex items-center gap-1.5 rounded-lg bg-sky-500/20 px-3 py-1.5 text-xs font-semibold text-sky-300 border border-sky-500/35 transition hover:bg-sky-500/30">
+            <i data-lucide="plus" class="h-3.5 w-3.5"></i>自定义行动
+          </button>
+        </div>
+        <div id="quick-actions-grid" class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3"></div>
+      </section>
+    </section>
+
+    <!-- VIEW: ACTIONS -->
+    <section id="view-actions" class="hidden space-y-5">
+      <div class="glass-card rounded-2xl p-4 sm:p-5">
+        <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 class="text-base font-bold text-white">行动大厅</h3>
+            <p class="text-xs text-slate-400">把现实里的努力拆解成一个个可点击、有正反馈的行动卡</p>
+          </div>
+          <button id="btn-open-add-action-2" class="inline-flex items-center gap-1.5 rounded-lg bg-sky-600 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-sky-500">
+            <i data-lucide="plus-circle" class="h-4 w-4"></i>新建行动
+          </button>
+        </div>
+
+        <!-- Category Filters -->
+        <div id="action-filters" class="mb-4 flex flex-wrap gap-2"></div>
+
+        <!-- Actions Grid -->
+        <div id="all-actions-grid" class="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3"></div>
+      </div>
+    </section>
+
+    <!-- VIEW: BOOKS & ACHIEVEMENTS -->
+    <section id="view-books" class="hidden space-y-5">
+      <div class="grid grid-cols-1 gap-5 lg:grid-cols-12">
+        <!-- Reading Tracker -->
+        <div class="glass-card rounded-2xl p-4 sm:p-5 lg:col-span-7">
+          <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-base font-bold text-white">书架追踪</h3>
+              <p class="text-xs text-slate-400">推进阅读页数自动加知识，读完一本书解锁大额奖励</p>
+            </div>
+            <button id="btn-open-add-book" class="inline-flex items-center gap-1.5 rounded-lg bg-indigo-500/20 border border-indigo-500/35 px-3 py-1.5 text-xs font-semibold text-indigo-300 transition hover:bg-indigo-500/30">
+              <i data-lucide="book-plus" class="h-3.5 w-3.5"></i>添加书籍
+            </button>
+          </div>
+          <div id="books-list" class="space-y-3.5"></div>
+        </div>
+
+        <!-- Achievements -->
+        <div class="glass-card rounded-2xl p-4 sm:p-5 lg:col-span-5">
+          <div class="mb-4 flex items-center justify-between">
+            <div>
+              <h3 class="text-base font-bold text-white">人生里程碑</h3>
+              <p class="text-xs text-slate-400">达成条件自动点亮徽章</p>
+            </div>
+            <span id="achievements-count" class="rounded-full bg-amber-500/20 px-2.5 py-0.5 text-xs font-semibold text-amber-300">0 / 6</span>
+          </div>
+          <div id="achievements-grid" class="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-1"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW: TIMELINE -->
+    <section id="view-timeline" class="hidden space-y-5">
+      <!-- Heatmap -->
+      <div class="glass-card rounded-2xl p-4 sm:p-5">
+        <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-bold text-white">近 28 天自律热力图</h3>
+            <p class="text-[11px] text-slate-400">颜色越亮，代表那天投入的经验产出越高</p>
+          </div>
+          <div class="flex items-center gap-1.5 text-[10px] text-slate-400">
+            <span>少</span>
+            <span class="h-3 w-3 rounded bg-slate-800"></span>
+            <span class="h-3 w-3 rounded bg-sky-900"></span>
+            <span class="h-3 w-3 rounded bg-sky-700"></span>
+            <span class="h-3 w-3 rounded bg-sky-500"></span>
+            <span class="h-3 w-3 rounded bg-emerald-400"></span>
+            <span>多</span>
+          </div>
+        </div>
+        <div id="heatmap-grid" class="grid grid-cols-7 gap-2 sm:grid-cols-14"></div>
+      </div>
+
+      <!-- Log List & Backup -->
+      <div class="glass-card rounded-2xl p-4 sm:p-5">
+        <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-base font-bold text-white">成长时间轴</h3>
+            <p class="text-xs text-slate-400">自动保存在当前浏览器本地</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button id="btn-export-json" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs font-medium text-slate-200 hover:border-slate-500">
+              <i data-lucide="download" class="h-3.5 w-3.5"></i>导出备份
+            </button>
+            <label class="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs font-medium text-slate-200 hover:border-slate-500">
+              <i data-lucide="upload" class="h-3.5 w-3.5"></i>导入备份
+              <input id="input-import-json" type="file" accept=".json" class="hidden" />
+            </label>
+            <button id="btn-reset-all" class="inline-flex items-center gap-1.5 rounded-lg border border-rose-500/40 bg-rose-500/10 px-3 py-1.5 text-xs font-medium text-rose-300 hover:bg-rose-500/20">
+              <i data-lucide="trash-2" class="h-3.5 w-3.5"></i>重置存档
+            </button>
+          </div>
+        </div>
+        <div id="timeline-list" class="space-y-2.5 max-h-[420px] overflow-y-auto pr-1"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal: Add Custom Action -->
+  <div id="modal-action" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 p-4 backdrop-blur-sm">
+    <div class="glass-card w-full max-w-md rounded-2xl p-5">
+      <div class="mb-4 flex items-center justify-between">
+        <h3 class="text-base font-bold text-white">创建自定义行动</h3>
+        <button data-close="modal-action" class="rounded-lg p-1 text-slate-400 hover:bg-slate-800 hover:text-white"><i data-lucide="x" class="h-4 w-4"></i></button>
+      </div>
+      <form id="form-add-action" class="space-y-3 text-xs">
+        <div>
+          <label class="mb-1 block text-slate-300">行动名称</label>
+          <input name="title" required placeholder="例如：背 30 个单词 / 写周报" class="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white outline-none focus:border-sky-500" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="mb-1 block text-slate-300">所属维度</label>
+            <select name="attr" class="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white outline-none focus:border-sky-500">
+              <option value="knowledge">知识 Knowledge</option>
+              <option value="career">事业 Career</option>
+              <option value="wealth">财富 Wealth</option>
+              <option value="vitality">体魄 Vitality</option>
+              <option value="mind">心境 Mind</option>
+            </select>
+          </div>
+          <div>
+            <label class="mb-1 block text-slate-300">时长标签</label>
+            <input name="duration" value="30m" placeholder="例如：30m" class="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white outline-none focus:border-sky-500" />
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-2.5">
+          <div>
+            <label class="mb-1 block text-slate-300">属性收益</label>
+            <input name="attrGain" type="number" min="5" max="200" value="20" class="w-full rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-2 text-sm text-white outline-none focus:border-sky-500" />
+          </div>
+          <div>
+            <label class="mb-1 block text-slate-300">总经验 XP</label>
+            <input name="xp" type="number" min="5" max="300" value="18" class="w-full rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-2 text-sm text-white outline-none focus:border-sky-500" />
+          </div>
+          <div>
+            <label class="mb-1 block text-slate-300">资产 ¥</label>
+            <input name="cash" type="number" min="0" max="100000" value="0" class="w-full rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-2 text-sm text-white outline-none focus:border-sky-500" />
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-2.5">
+          <div>
+            <label class="mb-1 block text-slate-300">体力变化</label>
+            <input name="energyDelta" type="number" value="-15" class="w-full rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-2 text-sm text-white outline-none focus:border-sky-500" />
+          </div>
+          <div>
+            <label class="mb-1 block text-slate-300">专注变化</label>
+            <input name="focusDelta" type="number" value="-10" class="w-full rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-2 text-sm text-white outline-none focus:border-sky-500" />
+          </div>
+          <div>
+            <label class="mb-1 block text-slate-300">状态变化</label>
+            <input name="moodDelta" type="number" value="4" class="w-full rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-2 text-sm text-white outline-none focus:border-sky-500" />
+          </div>
+        </div>
+        <button type="submit" class="mt-2 w-full rounded-lg bg-sky-600 py-2.5 text-sm font-semibold text-white transition hover:bg-sky-500">添加到行动大厅</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Add Book -->
+  <div id="modal-book" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 p-4 backdrop-blur-sm">
+    <div class="glass-card w-full max-w-md rounded-2xl p-5">
+      <div class="mb-4 flex items-center justify-between">
+        <h3 class="text-base font-bold text-white">添加书籍到书架</h3>
+        <button data-close="modal-book" class="rounded-lg p-1 text-slate-400 hover:bg-slate-800 hover:text-white"><i data-lucide="x" class="h-4 w-4"></i></button>
+      </div>
+      <form id="form-add-book" class="space-y-3 text-xs">
+        <div>
+          <label class="mb-1 block text-slate-300">书名</label>
+          <input name="title" required placeholder="例如：深度工作" class="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white outline-none focus:border-indigo-500" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="mb-1 block text-slate-300">作者（选填）</label>
+            <input name="author" placeholder="例如：卡尔·纽波特" class="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white outline-none focus:border-indigo-500" />
+          </div>
+          <div>
+            <label class="mb-1 block text-slate-300">总页数</label>
+            <input name="totalPages" type="number" min="10" max="3000" value="300" required class="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white outline-none focus:border-indigo-500" />
+          </div>
+        </div>
+        <button type="submit" class="mt-2 w-full rounded-lg bg-indigo-600 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-500">上架并开始追踪</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Profile Edit -->
+  <div id="modal-profile" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 p-4 backdrop-blur-sm">
+    <div class="glass-card w-full max-w-sm rounded-2xl p-5">
+      <div class="mb-4 flex items-center justify-between">
+        <h3 class="text-base font-bold text-white">角色设定</h3>
+        <button data-close="modal-profile" class="rounded-lg p-1 text-slate-400 hover:bg-slate-800 hover:text-white"><i data-lucide="x" class="h-4 w-4"></i></button>
+      </div>
+      <form id="form-profile" class="space-y-3 text-xs">
+        <div>
+          <label class="mb-1 block text-slate-300">你的昵称</label>
+          <input id="input-profile-name" required class="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white outline-none focus:border-sky-500" />
+        </div>
+        <button type="submit" class="w-full rounded-lg bg-sky-600 py-2 text-sm font-semibold text-white transition hover:bg-sky-500">保存设定</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Supabase Cloud Sync -->
+  <div id="modal-sync" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 p-4 backdrop-blur-sm">
+    <div class="glass-card w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl p-5">
+      <div class="mb-4 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i data-lucide="cloud" class="h-5 w-5 text-sky-400"></i>
+          <div>
+            <h3 class="text-base font-bold text-white">Supabase 多端自动同步</h3>
+            <p class="text-[11px] text-slate-400">两台手机填入同一组配置与同步口令即可互通</p>
+          </div>
+        </div>
+        <button data-close="modal-sync" class="rounded-lg p-1 text-slate-400 hover:bg-slate-800 hover:text-white"><i data-lucide="x" class="h-4 w-4"></i></button>
+      </div>
+
+      <div id="sync-modal-status" class="mb-3 rounded-xl border border-slate-800 bg-slate-900/80 px-3 py-2 text-xs text-slate-300">
+        当前状态：<strong id="sync-detail-status" class="text-slate-200">未配置（仅本地保存）</strong>
+      </div>
+
+      <form id="form-sync-config" class="space-y-3 text-xs">
+        <div>
+          <label class="mb-1 block text-slate-300">Supabase Project URL</label>
+          <input id="input-sync-url" type="url" placeholder="https://xxxxxxxx.supabase.co" class="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white outline-none focus:border-sky-500" />
+        </div>
+        <div>
+          <label class="mb-1 block text-slate-300">Supabase Anon Public Key</label>
+          <input id="input-sync-key" type="password" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." class="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white outline-none focus:border-sky-500" />
+        </div>
+        <div>
+          <label class="mb-1 block text-slate-300">同步口令（Sync Code，两台手机保持一致）</label>
+          <div class="flex gap-2">
+            <input id="input-sync-code" type="text" placeholder="例如：life-9f4k-2m8x" class="flex-1 rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white outline-none focus:border-sky-500" />
+            <button type="button" id="btn-gen-sync-code" class="shrink-0 rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-xs font-medium text-sky-300 hover:border-sky-500">随机生成</button>
+          </div>
+        </div>
+        <label class="flex cursor-pointer items-center gap-2 rounded-lg border border-slate-800 bg-slate-900/60 px-3 py-2">
+          <input id="input-sync-auto" type="checkbox" class="h-4 w-4 accent-sky-500" />
+          <span class="text-slate-200">开启自动同步（打卡自动上传，切回前台与每 30 秒自动拉取）</span>
+        </label>
+
+        <div class="grid grid-cols-1 gap-2 pt-1 sm:grid-cols-3">
+          <button type="submit" class="rounded-lg bg-sky-600 px-3 py-2 text-xs font-semibold text-white transition hover:bg-sky-500">保存并同步</button>
+          <button type="button" id="btn-sync-push" class="rounded-lg border border-emerald-500/40 bg-emerald-500/15 px-3 py-2 text-xs font-semibold text-emerald-300 transition hover:bg-emerald-500/25">强制上传覆盖云端</button>
+          <button type="button" id="btn-sync-pull" class="rounded-lg border border-indigo-500/40 bg-indigo-500/15 px-3 py-2 text-xs font-semibold text-indigo-300 transition hover:bg-indigo-500/25">强制拉取覆盖本地</button>
+        </div>
+      </form>
+
+      <details class="mt-4 rounded-xl border border-slate-800 bg-slate-900/60 p-3 text-xs">
+        <summary class="cursor-pointer font-semibold text-slate-200">首次使用：查看建表 SQL</summary>
+        <pre id="supabase-sql-block" class="mt-2 overflow-x-auto rounded-lg bg-slate-950 p-2.5 text-[11px] leading-relaxed text-emerald-300">create table if not exists public.life_os_saves (
+  sync_code text primary key,
+  state_json jsonb not null,
+  updated_at timestamptz not null default now()
+);
+
+alter table public.life_os_saves enable row level security;
+
+create policy "life_os_sync_access"
+on public.life_os_saves
+for all
+using (true)
+with check (true);</pre>
+        <button type="button" id="btn-copy-sql" class="mt-2 inline-flex items-center gap-1.5 rounded-md border border-slate-700 bg-slate-800 px-2.5 py-1 text-[11px] font-medium text-slate-200 hover:border-sky-500">
+          <i data-lucide="copy" class="h-3 w-3"></i>复制 SQL
+        </button>
+      </details>
+
+      <div class="mt-3 flex items-center justify-between text-[11px] text-slate-400">
+        <span>同步密钥仅保存在当前浏览器本地</span>
+        <button type="button" id="btn-sync-disconnect" class="text-rose-400 hover:text-rose-300">断开并清除配置</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
+
+  <script>
+    const STORAGE_KEY = 'life_os_state_v1';
+    const SYNC_CONFIG_KEY = 'life_os_sync_config_v1';
+    let syncPushTimer = null;
+    let syncPollTimer = null;
+    let isSyncBusy = false;
+
+    const ATTR_META = {
+      knowledge: { label: '知识', en: 'Knowledge', color: '#38bdf8', bar: 'from-sky-500 to-cyan-400', icon: 'book-open' },
+      career:    { label: '事业', en: 'Career',    color: '#818cf8', bar: 'from-indigo-500 to-violet-400', icon: 'briefcase' },
+      wealth:    { label: '财富', en: 'Wealth',    color: '#34d399', bar: 'from-emerald-500 to-teal-400', icon: 'coins' },
+      vitality:  { label: '体魄', en: 'Vitality',  color: '#fb923c', bar: 'from-orange-500 to-amber-400', icon: 'dumbbell' },
+      mind:      { label: '心境', en: 'Mind',      color: '#f472b6', bar: 'from-pink-500 to-rose-400', icon: 'sparkles' }
+    };
+
+    const TITLES = [
+      { lv: 1, name: '启程者' },
+      { lv: 3, name: '自律学徒' },
+      { lv: 5, name: '成长践行者' },
+      { lv: 8, name: '系统掌控者' },
+      { lv: 12, name: '人生架构师' },
+      { lv: 16, name: '传奇大师' }
+    ];
+
+    const DEFAULT_ACTIONS = [
+      { id: 'act-read', title: '阅读书籍', attr: 'knowledge', duration: '30m', attrGain: 25, xp: 18, cash: 0, energyDelta: -12, focusDelta: -10, moodDelta: 6, icon: 'book-open', builtin: true },
+      { id: 'act-work', title: '深度工作', attr: 'career', duration: '1h', attrGain: 30, xp: 28, cash: 200, energyDelta: -22, focusDelta: -20, moodDelta: -4, icon: 'laptop', builtin: true },
+      { id: 'act-learn', title: '学习新技能', attr: 'knowledge', duration: '45m', attrGain: 28, xp: 24, cash: 0, energyDelta: -16, focusDelta: -15, moodDelta: 4, icon: 'graduation-cap', builtin: true },
+      { id: 'act-finance', title: '理财/副业推进', attr: 'wealth', duration: '30m', attrGain: 24, xp: 20, cash: 120, energyDelta: -10, focusDelta: -12, moodDelta: 2, icon: 'trending-up', builtin: true },
+      { id: 'act-workout', title: '运动锻炼', attr: 'vitality', duration: '45m', attrGain: 35, xp: 22, cash: 0, energyDelta: -24, focusDelta: 0, moodDelta: 14, icon: 'dumbbell', builtin: true },
+      { id: 'act-rest', title: '冥想与恢复', attr: 'mind', duration: '20m', attrGain: 22, xp: 12, cash: 0, energyDelta: 25, focusDelta: 20, moodDelta: 18, icon: 'coffee', builtin: true }
+    ];
+
+    const ACHIEVEMENTS = [
+      { id: 'first_step', title: '初露锋芒', desc: '完成人生系统第 1 次行动', icon: 'flag', check: s => s.logs.length >= 1 },
+      { id: 'ten_actions', title: '步入正轨', desc: '累计记录 10 次行动', icon: 'repeat', check: s => s.logs.length >= 10 },
+      { id: 'book_worm', title: '破卷而出', desc: '读完至少 1 本书', icon: 'book-check', check: s => s.books.some(b => b.readPages >= b.totalPages) },
+      { id: 'rich_1000', title: '第一桶金', desc: '累计资产达到 ¥1,000', icon: 'wallet', check: s => s.player.cash >= 1000 },
+      { id: 'level_3', title: '稳步进阶', desc: '角色总等级达到 Lv.3', icon: 'award', check: s => s.player.level >= 3 },
+      { id: 'balanced', title: '全能发展', desc: '五大核心维度均达到 Lv.2', icon: 'crown', check: s => Object.values(s.attrs).every(xp => calcAttrLevel(xp) >= 2) }
+    ];
+
+    function todayKey(offsetDays = 0) {
+      const d = new Date();
+      d.setDate(d.getDate() + offsetDays);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function createDefaultState() {
+      return {
+        player: {
+          name: '行者',
+          level: 1,
+          xp: 0,
+          cash: 0,
+          day: 1,
+          streak: 0,
+          lastActiveDate: null,
+          energy: 100,
+          focus: 100,
+          mood: 85
+        },
+        attrs: {
+          knowledge: 0,
+          career: 0,
+          wealth: 0,
+          vitality: 0,
+          mind: 0
+        },
+        actions: JSON.parse(JSON.stringify(DEFAULT_ACTIONS)),
+        books: [
+          { id: 'book-1', title: '原子习惯', author: '詹姆斯·克利尔', readPages: 0, totalPages: 320, rewarded: false }
+        ],
+        logs: [],
+        dailyXp: {},
+        unlockedAchievements: []
+      };
+    }
+
+    let state = loadState();
+    let currentFilter = 'all';
+    let radarChart = null;
+    let trendChart = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.player && parsed.attrs) {
+            return Object.assign(createDefaultState(), parsed);
+          }
+        }
+      } catch (e) {
+        console.warn('localStorage load failed', e);
+      }
+      return createDefaultState();
+    }
+
+    function saveState(skipCloudPush = false) {
+      if (!skipCloudPush) {
+        state.updatedAt = new Date().toISOString();
+      }
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.warn('localStorage save failed', e);
+      }
+      if (!skipCloudPush) {
+        scheduleAutoPush();
+      }
+    }
+
+    function loadSyncConfig() {
+      try {
+        const raw = localStorage.getItem(SYNC_CONFIG_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {
+        console.warn('sync config load failed', e);
+      }
+      return { url: '', key: '', syncCode: '', autoSync: false, lastSyncedAt: null };
+    }
+
+    function saveSyncConfig(cfg) {
+      try {
+        localStorage.setItem(SYNC_CONFIG_KEY, JSON.stringify(cfg));
+      } catch (e) {
+        console.warn('sync config save failed', e);
+      }
+    }
+
+    function isSyncConfigured(cfg) {
+      return Boolean(cfg && cfg.url && cfg.key && cfg.syncCode);
+    }
+
+    function normalizeSupabaseUrl(url) {
+      return String(url || '').trim().replace(/\/+$/, '');
+    }
+
+    function updateSyncIndicator(status, text) {
+      const dot = document.getElementById('sync-status-dot');
+      const label = document.getElementById('sync-status-label');
+      const detail = document.getElementById('sync-detail-status');
+      const dotColors = {
+        off: 'bg-slate-500',
+        syncing: 'bg-sky-400 animate-pulse',
+        ok: 'bg-emerald-400',
+        error: 'bg-rose-400'
+      };
+      if (dot) dot.className = `h-2 w-2 rounded-full ${dotColors[status] || dotColors.off}`;
+      if (label) {
+        label.textContent = status === 'ok' ? '已同步' : status === 'syncing' ? '同步中' : status === 'error' ? '同步失败' : '云同步';
+      }
+      if (detail) {
+        detail.textContent = text;
+        detail.className = status === 'ok' ? 'text-emerald-300' : status === 'error' ? 'text-rose-300' : status === 'syncing' ? 'text-sky-300' : 'text-slate-200';
+      }
+    }
+
+    function refreshSyncStatusUI() {
+      const cfg = loadSyncConfig();
+      if (!isSyncConfigured(cfg)) {
+        updateSyncIndicator('off', '未配置（仅本地保存）');
+        return;
+      }
+      if (cfg.lastSyncedAt) {
+        const t = new Date(cfg.lastSyncedAt).toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        updateSyncIndicator('ok', `已连接（口令：${cfg.syncCode}），上次同步 ${t}`);
+      } else {
+        updateSyncIndicator('off', `已填写配置（口令：${cfg.syncCode}），等待首次同步`);
+      }
+    }
+
+    function scheduleAutoPush() {
+      const cfg = loadSyncConfig();
+      if (!cfg.autoSync || !isSyncConfigured(cfg)) return;
+      if (syncPushTimer) clearTimeout(syncPushTimer);
+      syncPushTimer = setTimeout(() => {
+        pushToCloud({ silent: true });
+      }, 1200);
+    }
+
+    async function pushToCloud({ silent = false } = {}) {
+      const cfg = loadSyncConfig();
+      if (!isSyncConfigured(cfg)) {
+        if (!silent) showToast('请先填写 Supabase URL、Key 和同步口令', 'warn');
+        return false;
+      }
+      if (isSyncBusy) return false;
+      isSyncBusy = true;
+      updateSyncIndicator('syncing', '正在上传到云端...');
+      try {
+        const base = normalizeSupabaseUrl(cfg.url);
+        const nowIso = state.updatedAt || new Date().toISOString();
+        state.updatedAt = nowIso;
+        const res = await fetch(`${base}/rest/v1/life_os_saves?on_conflict=sync_code`, {
+          method: 'POST',
+          headers: {
+            'apikey': cfg.key.trim(),
+            'Authorization': `Bearer ${cfg.key.trim()}`,
+            'Content-Type': 'application/json',
+            'Prefer': 'resolution=merge-duplicates,return=minimal'
+          },
+          body: JSON.stringify([{
+            sync_code: cfg.syncCode.trim(),
+            state_json: state,
+            updated_at: nowIso
+          }])
+        });
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status}`);
+        }
+        cfg.lastSyncedAt = new Date().toISOString();
+        saveSyncConfig(cfg);
+        refreshSyncStatusUI();
+        if (!silent) showToast('☁️ 已上传到 Supabase 云端！', 'success');
+        return true;
+      } catch (err) {
+        console.warn('Supabase push failed', err);
+        updateSyncIndicator('error', `上传失败：${err.message || '请检查网络、URL/Key 或建表 SQL'}`);
+        if (!silent) showToast('云端上传失败，请检查配置或网络', 'warn');
+        return false;
+      } finally {
+        isSyncBusy = false;
+      }
+    }
+
+    async function pullFromCloud({ silent = false, force = false } = {}) {
+      const cfg = loadSyncConfig();
+      if (!isSyncConfigured(cfg)) {
+        if (!silent) showToast('请先填写 Supabase URL、Key 和同步口令', 'warn');
+        return 'unconfigured';
+      }
+      if (isSyncBusy) return 'busy';
+      isSyncBusy = true;
+      updateSyncIndicator('syncing', '正在检查云端存档...');
+      try {
+        const base = normalizeSupabaseUrl(cfg.url);
+        const encoded = encodeURIComponent(cfg.syncCode.trim());
+        const res = await fetch(`${base}/rest/v1/life_os_saves?sync_code=eq.${encoded}&select=state_json,updated_at`, {
+          method: 'GET',
+          headers: {
+            'apikey': cfg.key.trim(),
+            'Authorization': `Bearer ${cfg.key.trim()}`
+          }
+        });
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status}`);
+        }
+        const rows = await res.json();
+        if (!rows || !rows.length || !rows[0].state_json) {
+          refreshSyncStatusUI();
+          if (!silent) showToast('云端暂无该口令的存档，可先点击上传', 'info');
+          return 'empty';
+        }
+        const remoteState = rows[0].state_json;
+        const remoteTime = new Date(rows[0].updated_at || remoteState.updatedAt || 0).getTime();
+        const localTime = new Date(state.updatedAt || 0).getTime();
+
+        if (force || remoteTime > localTime) {
+          state = Object.assign(createDefaultState(), remoteState);
+          state.updatedAt = rows[0].updated_at || remoteState.updatedAt || new Date().toISOString();
+          saveState(true);
+          renderAll();
+          cfg.lastSyncedAt = new Date().toISOString();
+          saveSyncConfig(cfg);
+          refreshSyncStatusUI();
+          if (!silent) showToast('☁️ 已从云端拉取最新进度！', 'success');
+          return 'pulled';
+        }
+        cfg.lastSyncedAt = new Date().toISOString();
+        saveSyncConfig(cfg);
+        refreshSyncStatusUI();
+        if (!silent) showToast('当前本地已是最新进度', 'info');
+        return remoteTime < localTime ? 'local_newer' : 'same';
+      } catch (err) {
+        console.warn('Supabase pull failed', err);
+        updateSyncIndicator('error', `拉取失败：${err.message || '请检查网络、URL/Key 或建表 SQL'}`);
+        if (!silent) showToast('云端拉取失败，请检查配置或网络', 'warn');
+        return 'error';
+      } finally {
+        isSyncBusy = false;
+      }
+    }
+
+    async function smartSync({ silent = false } = {}) {
+      const result = await pullFromCloud({ silent: true, force: false });
+      if (result === 'empty' || result === 'local_newer') {
+        await pushToCloud({ silent });
+      } else if (result === 'pulled' && !silent) {
+        showToast('☁️ 已同步至云端最新进度！', 'success');
+      } else if (result === 'same' && !silent) {
+        showToast('云端与本地已一致', 'success');
+      }
+    }
+
+    function restartSyncPolling() {
+      if (syncPollTimer) {
+        clearInterval(syncPollTimer);
+        syncPollTimer = null;
+      }
+      const cfg = loadSyncConfig();
+      if (cfg.autoSync && isSyncConfigured(cfg)) {
+        syncPollTimer = setInterval(() => {
+          if (document.visibilityState === 'visible') {
+            pullFromCloud({ silent: true, force: false });
+          }
+        }, 30000);
+      }
+    }
+
+    function populateSyncModal() {
+      const cfg = loadSyncConfig();
+      document.getElementById('input-sync-url').value = cfg.url || '';
+      document.getElementById('input-sync-key').value = cfg.key || '';
+      document.getElementById('input-sync-code').value = cfg.syncCode || '';
+      document.getElementById('input-sync-auto').checked = Boolean(cfg.autoSync);
+      refreshSyncStatusUI();
+    }
+
+    function xpNeededForLevel(lv) {
+      return Math.floor(100 * Math.pow(lv, 1.35));
+    }
+
+    function calcAttrLevel(xp) {
+      return Math.floor(Math.sqrt(Math.max(0, xp) / 25)) + 1;
+    }
+
+    function attrXpRange(lv) {
+      const start = Math.pow(lv - 1, 2) * 25;
+      const end = Math.pow(lv, 2) * 25;
+      return { start, end };
+    }
+
+    function getMoodMultiplier() {
+      if (state.player.mood >= 80) return 1.2;
+      if (state.player.mood >= 50) return 1.0;
+      return 0.8;
+    }
+
+    function getTitle(lv) {
+      let result = TITLES[0].name;
+      for (const t of TITLES) {
+        if (lv >= t.lv) result = t.name;
+      }
+      return result;
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const colors = {
+        info: 'border-sky-500/40 bg-slate-900/95 text-sky-100',
+        success: 'border-emerald-500/40 bg-slate-900/95 text-emerald-100',
+        warn: 'border-amber-500/40 bg-slate-900/95 text-amber-100',
+        levelup: 'border-fuchsia-500/60 bg-gradient-to-r from-indigo-950 to-fuchsia-950 text-white'
+      };
+      el.className = `toast-enter pointer-events-auto rounded-xl border px-3.5 py-2.5 text-xs font-medium shadow-xl ${colors[type] || colors.info}`;
+      el.innerHTML = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(8px)';
+        el.style.transition = 'all 0.25s ease';
+        setTimeout(() => el.remove(), 260);
+      }, 2800);
+    }
+
+    function fireConfetti() {
+      if (typeof confetti === 'function') {
+        confetti({ particleCount: 70, spread: 65, origin: { y: 0.6 } });
+      }
+    }
+
+    function applyXp(amount) {
+      let remaining = amount;
+      let leveled = false;
+      state.player.xp += remaining;
+      while (state.player.xp >= xpNeededForLevel(state.player.level)) {
+        state.player.xp -= xpNeededForLevel(state.player.level);
+        state.player.level += 1;
+        leveled = true;
+      }
+      if (leveled) {
+        fireConfetti();
+        showToast(`🎉 <strong>恭喜升级！</strong> 达到 Lv.${state.player.level} ${getTitle(state.player.level)}`, 'levelup');
+      }
+    }
+
+    function updateStreak() {
+      const today = todayKey();
+      const yesterday = todayKey(-1);
+      if (state.player.lastActiveDate === today) return;
+      if (state.player.lastActiveDate === yesterday) {
+        state.player.streak += 1;
+      } else {
+        state.player.streak = 1;
+      }
+      state.player.lastActiveDate = today;
+    }
+
+    function checkAchievements() {
+      for (const a of ACHIEVEMENTS) {
+        if (!state.unlockedAchievements.includes(a.id) && a.check(state)) {
+          state.unlockedAchievements.push(a.id);
+          fireConfetti();
+          showToast(`🏆 <strong>成就解锁：${a.title}</strong>`, 'success');
+        }
+      }
+    }
+
+    function executeAction(actionId) {
+      const act = state.actions.find(a => a.id === actionId);
+      if (!act) return;
+
+      if (act.energyDelta < 0 && state.player.energy + act.energyDelta < 0) {
+        showToast('体力不足！点击右上角「恢复」或先执行「冥想与恢复」。', 'warn');
+        return;
+      }
+      if (act.focusDelta < 0 && state.player.focus + act.focusDelta < 0) {
+        showToast('专注力不足！先休息恢复状态吧。', 'warn');
+        return;
+      }
+
+      const mult = getMoodMultiplier();
+      const finalXp = Math.round(act.xp * mult);
+      const finalAttr = Math.round(act.attrGain * mult);
+
+      state.player.energy = Math.max(0, Math.min(100, state.player.energy + act.energyDelta));
+      state.player.focus = Math.max(0, Math.min(100, state.player.focus + act.focusDelta));
+      state.player.mood = Math.max(0, Math.min(100, state.player.mood + act.moodDelta));
+      state.player.cash += act.cash;
+
+      state.attrs[act.attr] = (state.attrs[act.attr] || 0) + finalAttr;
+      applyXp(finalXp);
+      updateStreak();
+
+      const key = todayKey();
+      state.dailyXp[key] = (state.dailyXp[key] || 0) + finalXp;
+
+      const meta = ATTR_META[act.attr];
+      state.logs.unshift({
+        id: 'log-' + Date.now() + Math.random().toString(36).slice(2, 6),
+        time: new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' }),
+        date: key,
+        title: act.title,
+        attr: act.attr,
+        attrGain: finalAttr,
+        xp: finalXp,
+        cash: act.cash,
+        mult
+      });
+
+      checkAchievements();
+      saveState();
+      renderAll();
+
+      const cashPart = act.cash > 0 ? ` · +¥${act.cash}` : '';
+      showToast(`✓ <strong>${act.title}</strong>：+${finalAttr} ${meta.label} · +${finalXp} XP${cashPart}${mult > 1 ? ` (${mult}×)` : ''}`, 'success');
+    }
+
+    function advanceBook(bookId, deltaPages) {
+      const book = state.books.find(b => b.id === bookId);
+      if (!book) return;
+      const before = book.readPages;
+      book.readPages = Math.max(0, Math.min(book.totalPages, book.readPages + deltaPages));
+      const actual = book.readPages - before;
+      if (actual === 0) return;
+
+      if (actual > 0) {
+        const gainKnow = Math.max(5, Math.round(actual * 0.6));
+        const gainXp = Math.max(4, Math.round(actual * 0.4));
+        state.attrs.knowledge += gainKnow;
+        applyXp(gainXp);
+        updateStreak();
+        const key = todayKey();
+        state.dailyXp[key] = (state.dailyXp[key] || 0) + gainXp;
+        state.logs.unshift({
+          id: 'log-' + Date.now(),
+          time: new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' }),
+          date: key,
+          title: `阅读《${book.title}》+${actual}页`,
+          attr: 'knowledge',
+          attrGain: gainKnow,
+          xp: gainXp,
+          cash: 0,
+          mult: 1
+        });
+        showToast(`📖 《${book.title}》推进 ${actual} 页：+${gainKnow} 知识 · +${gainXp} XP`, 'success');
+      }
+
+      if (book.readPages >= book.totalPages && !book.rewarded) {
+        book.rewarded = true;
+        state.attrs.knowledge += 80;
+        applyXp(100);
+        fireConfetti();
+        showToast(`🎉 <strong>读完《${book.title}》！</strong> 额外奖励 +80 知识 · +100 XP`, 'levelup');
+      }
+
+      checkAchievements();
+      saveState();
+      renderAll();
+    }
+
+    function renderHeaderAndStats() {
+      const p = state.player;
+      const need = xpNeededForLevel(p.level);
+      const pct = Math.min(100, Math.round((p.xp / Math.max(1, need)) * 100));
+      const mult = getMoodMultiplier();
+
+      document.getElementById('header-name').textContent = p.name;
+      document.getElementById('player-name').textContent = p.name;
+      document.getElementById('player-title').textContent = `Lv.${p.level} ${getTitle(p.level)}`;
+      document.getElementById('player-cash').textContent = `¥${p.cash.toLocaleString('zh-CN')}`;
+      document.getElementById('player-xp-text').textContent = `${p.xp} / ${need} XP`;
+      document.getElementById('player-xp-pct').textContent = `${pct}%`;
+      document.getElementById('player-xp-bar').style.width = `${pct}%`;
+      document.getElementById('player-day').textContent = p.day;
+      document.getElementById('player-streak').textContent = p.streak;
+      document.getElementById('player-actions-count').textContent = state.logs.length;
+
+      const totalAttrXp = Object.values(state.attrs).reduce((a, b) => a + b, 0);
+      document.getElementById('player-score').textContent = 100 + totalAttrXp + Math.floor(p.cash / 10);
+
+      const buffEl = document.getElementById('mood-buff-badge');
+      buffEl.textContent = `状态加成 ${mult}×`;
+      buffEl.className = mult > 1
+        ? 'rounded-md bg-amber-500/20 px-2 py-0.5 text-[11px] font-semibold text-amber-300 border border-amber-500/30'
+        : mult === 1
+          ? 'rounded-md bg-slate-800 px-2 py-0.5 text-[11px] font-semibold text-slate-300 border border-slate-700'
+          : 'rounded-md bg-rose-500/20 px-2 py-0.5 text-[11px] font-semibold text-rose-300 border border-rose-500/30';
+
+      document.getElementById('bar-energy-text').textContent = `${p.energy} / 100`;
+      document.getElementById('bar-energy').style.width = `${p.energy}%`;
+      document.getElementById('bar-focus-text').textContent = `${p.focus} / 100`;
+      document.getElementById('bar-focus').style.width = `${p.focus}%`;
+      document.getElementById('bar-mood-text').textContent = `${p.mood} / 100`;
+      document.getElementById('bar-mood').style.width = `${p.mood}%`;
+      document.getElementById('mood-hint').textContent = mult > 1 ? '≥80 享 1.2× 经验加成' : mult === 1 ? '正常状态 1.0× 收益' : '<50 收益降至 0.8×，注意休息';
+    }
+
+    function renderAttributes() {
+      const wrap = document.getElementById('attributes-list');
+      wrap.innerHTML = Object.entries(ATTR_META).map(([key, meta]) => {
+        const xp = state.attrs[key] || 0;
+        const lv = calcAttrLevel(xp);
+        const { start, end } = attrXpRange(lv);
+        const pct = Math.min(100, Math.round(((xp - start) / Math.max(1, end - start)) * 100));
+        return `
+          <div>
+            <div class="mb-1 flex items-center justify-between text-xs">
+              <span class="inline-flex items-center gap-1.5 font-semibold text-slate-200">
+                <i data-lucide="${meta.icon}" class="h-3.5 w-3.5" style="color:${meta.color}"></i>
+                ${meta.label} <span class="text-[11px] font-normal text-slate-400">${meta.en}</span>
+              </span>
+              <span class="text-slate-300"><strong class="text-white">Lv.${lv}</strong> · ${xp} / ${end}</span>
+            </div>
+            <div class="h-2 w-full overflow-hidden rounded-full bg-slate-800">
+              <div class="stat-bar-fill h-full rounded-full bg-gradient-to-r ${meta.bar}" style="width:${pct}%"></div>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function renderCharts() {
+      const labels = Object.values(ATTR_META).map(m => m.label);
+      const dataLevels = Object.keys(ATTR_META).map(k => {
+        const xp = state.attrs[k] || 0;
+        return Number((calcAttrLevel(xp) + (xp % 25) / 25).toFixed(2));
+      });
+      const maxLevel = Math.max(5, Math.ceil(Math.max(...dataLevels) + 1));
+
+      if (!radarChart) {
+        const ctx = document.getElementById('radarChart').getContext('2d');
+        radarChart = new Chart(ctx, {
+          type: 'radar',
+          data: {
+            labels,
+            datasets: [{
+              label: '当前维度',
+              data: dataLevels,
+              backgroundColor: 'rgba(56, 189, 248, 0.22)',
+              borderColor: '#38bdf8',
+              borderWidth: 2,
+              pointBackgroundColor: '#38bdf8',
+              pointBorderColor: '#0f172a',
+              pointRadius: 4
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              r: {
+                min: 0,
+                max: maxLevel,
+                ticks: { stepSize: 1, color: '#64748b', backdropColor: 'transparent', font: { size: 10 } },
+                grid: { color: 'rgba(148, 163, 184, 0.16)' },
+                angleLines: { color: 'rgba(148, 163, 184, 0.16)' },
+                pointLabels: { color: '#cbd5e1', font: { size: 12, weight: '600' } }
+              }
+            },
+            plugins: { legend: { display: false } }
+          }
+        });
+      } else {
+        radarChart.data.datasets[0].data = dataLevels;
+        radarChart.options.scales.r.max = maxLevel;
+        radarChart.update();
+      }
+
+      const dayLabels = [];
+      const dayValues = [];
+      let totalWeek = 0;
+      for (let i = -6; i <= 0; i++) {
+        const k = todayKey(i);
+        const val = state.dailyXp[k] || 0;
+        dayLabels.push(i === 0 ? '今天' : k.slice(5));
+        dayValues.push(val);
+        totalWeek += val;
+      }
+      document.getElementById('weekly-xp-total').textContent = `近 7 天累计 ${totalWeek} XP`;
+
+      if (!trendChart) {
+        const ctx2 = document.getElementById('trendChart').getContext('2d');
+        trendChart = new Chart(ctx2, {
+          type: 'bar',
+          data: {
+            labels: dayLabels,
+            datasets: [{
+              label: '获得 XP',
+              data: dayValues,
+              backgroundColor: 'rgba(56, 189, 248, 0.6)',
+              borderColor: '#38bdf8',
+              borderWidth: 1,
+              borderRadius: 6
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              x: { grid: { display: false }, ticks: { color: '#94a3b8', font: { size: 10 } } },
+              y: { beginAtZero: true, grid: { color: 'rgba(148,163,184,0.1)' }, ticks: { color: '#94a3b8', font: { size: 10 } } }
+            },
+            plugins: { legend: { display: false } }
+          }
+        });
+      } else {
+        trendChart.data.labels = dayLabels;
+        trendChart.data.datasets[0].data = dayValues;
+        trendChart.update();
+      }
+    }
+
+    function actionCardHtml(act, showDelete = false) {
+      const meta = ATTR_META[act.attr] || ATTR_META.knowledge;
+      const pills = [];
+      pills.push(`<span class="rounded bg-slate-800 px-1.5 py-0.5 text-[10px] font-medium" style="color:${meta.color}">+${act.attrGain} ${meta.label}</span>`);
+      pills.push(`<span class="rounded bg-slate-800 px-1.5 py-0.5 text-[10px] font-medium text-sky-300">+${act.xp} XP</span>`);
+      if (act.cash > 0) pills.push(`<span class="rounded bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-medium text-emerald-300">+¥${act.cash}</span>`);
+      if (act.energyDelta !== 0) pills.push(`<span class="rounded bg-slate-800 px-1.5 py-0.5 text-[10px] text-slate-300">体力 ${act.energyDelta > 0 ? '+' : ''}${act.energyDelta}</span>`);
+
+      return `
+        <div class="action-card rounded-xl border border-slate-800 bg-slate-900/75 p-3.5 flex flex-col justify-between gap-3">
+          <div>
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-slate-800" style="color:${meta.color}">
+                  <i data-lucide="${act.icon || meta.icon}" class="h-4 w-4"></i>
+                </div>
+                <div class="min-w-0">
+                  <h4 class="truncate text-sm font-bold text-white">${act.title}</h4>
+                  <p class="text-[11px] text-slate-400">${meta.label} · 约 ${act.duration || '30m'}</p>
+                </div>
+              </div>
+              ${showDelete && !act.builtin ? `<button data-delete-action="${act.id}" class="rounded p-1 text-slate-500 hover:bg-rose-500/15 hover:text-rose-400"><i data-lucide="trash-2" class="h-3.5 w-3.5"></i></button>` : ''}
+            </div>
+            <div class="mt-2.5 flex flex-wrap gap-1.5">${pills.join('')}</div>
+          </div>
+          <button data-run-action="${act.id}" class="w-full rounded-lg bg-slate-800 py-1.5 text-xs font-semibold text-sky-300 border border-slate-700 transition hover:bg-sky-600 hover:text-white hover:border-sky-500">
+            完成打卡
+          </button>
+        </div>`;
+    }
+
+    function renderActions() {
+      document.getElementById('quick-actions-grid').innerHTML = state.actions.slice(0, 6).map(a => actionCardHtml(a, false)).join('');
+
+      const filtersWrap = document.getElementById('action-filters');
+      const filterItems = [{ key: 'all', label: '全部' }, ...Object.entries(ATTR_META).map(([k, m]) => ({ key: k, label: m.label }))];
+      filtersWrap.innerHTML = filterItems.map(f => `
+        <button data-filter="${f.key}" class="rounded-lg px-3 py-1 text-xs font-semibold transition border ${currentFilter === f.key ? 'bg-sky-500/20 border-sky-500/40 text-sky-300' : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-white'}">${f.label}</button>
+      `).join('');
+
+      const filtered = currentFilter === 'all' ? state.actions : state.actions.filter(a => a.attr === currentFilter);
+      document.getElementById('all-actions-grid').innerHTML = filtered.length
+        ? filtered.map(a => actionCardHtml(a, true)).join('')
+        : '<div class="col-span-full py-10 text-center text-xs text-slate-400">该维度下暂无行动，点击右上角「新建行动」添加吧。</div>';
+    }
+
+    function renderBooksAndAchievements() {
+      const booksWrap = document.getElementById('books-list');
+      booksWrap.innerHTML = state.books.length ? state.books.map(b => {
+        const pct = Math.min(100, Math.round((b.readPages / Math.max(1, b.totalPages)) * 100));
+        const done = b.readPages >= b.totalPages;
+        return `
+          <div class="rounded-xl border ${done ? 'border-emerald-500/35 bg-emerald-950/15' : 'border-slate-800 bg-slate-900/70'} p-3.5">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <h4 class="text-sm font-bold text-white flex items-center gap-1.5">
+                  ${b.title}
+                  ${done ? '<span class="rounded bg-emerald-500/20 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-300">已读完</span>' : ''}
+                </h4>
+                <p class="text-[11px] text-slate-400">${b.author || '未知作者'} · ${b.readPages} / ${b.totalPages} 页 (${pct}%)</p>
+              </div>
+              <button data-delete-book="${b.id}" class="rounded p-1 text-slate-500 hover:bg-rose-500/15 hover:text-rose-400"><i data-lucide="x" class="h-3.5 w-3.5"></i></button>
+            </div>
+            <div class="my-2.5 h-2 w-full overflow-hidden rounded-full bg-slate-800">
+              <div class="stat-bar-fill h-full rounded-full ${done ? 'bg-emerald-400' : 'bg-gradient-to-r from-indigo-500 to-sky-400'}" style="width:${pct}%"></div>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button data-book-step="${b.id}:10" class="rounded-md border border-slate-700 bg-slate-800 px-2.5 py-1 text-[11px] font-semibold text-slate-200 hover:border-sky-500 hover:text-sky-300">+10 页</button>
+              <button data-book-step="${b.id}:25" class="rounded-md border border-slate-700 bg-slate-800 px-2.5 py-1 text-[11px] font-semibold text-slate-200 hover:border-sky-500 hover:text-sky-300">+25 页</button>
+              <button data-book-step="${b.id}:50" class="rounded-md border border-slate-700 bg-slate-800 px-2.5 py-1 text-[11px] font-semibold text-slate-200 hover:border-sky-500 hover:text-sky-300">+50 页</button>
+              ${b.readPages > 0 ? `<button data-book-step="${b.id}:-10" class="rounded-md border border-slate-800 bg-slate-900 px-2.5 py-1 text-[11px] text-slate-400 hover:text-slate-200">-10</button>` : ''}
+            </div>
+          </div>`;
+      }).join('') : '<p class="py-8 text-center text-xs text-slate-400">书架还是空的，点击右上角添加一本书吧。</p>';
+
+      const achWrap = document.getElementById('achievements-grid');
+      document.getElementById('achievements-count').textContent = `${state.unlockedAchievements.length} / ${ACHIEVEMENTS.length}`;
+      achWrap.innerHTML = ACHIEVEMENTS.map(a => {
+        const unlocked = state.unlockedAchievements.includes(a.id);
+        return `
+          <div class="flex items-center gap-3 rounded-xl border p-3 ${unlocked ? 'border-amber-500/40 bg-amber-500/10' : 'border-slate-800 bg-slate-900/50 opacity-60'}">
+            <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${unlocked ? 'bg-amber-500/20 text-amber-300' : 'bg-slate-800 text-slate-500'}">
+              <i data-lucide="${a.icon}" class="h-4 w-4"></i>
+            </div>
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <h4 class="truncate text-xs font-bold ${unlocked ? 'text-amber-200' : 'text-slate-300'}">${a.title}</h4>
+                ${unlocked ? '<span class="text-[10px] text-emerald-400">已解锁</span>' : ''}
+              </div>
+              <p class="truncate text-[11px] text-slate-400">${a.desc}</p>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function renderTimeline() {
+      const heatWrap = document.getElementById('heatmap-grid');
+      const cells = [];
+      for (let i = -27; i <= 0; i++) {
+        const k = todayKey(i);
+        const val = state.dailyXp[k] || 0;
+        let cls = 'bg-slate-800/90';
+        if (val >= 100) cls = 'bg-emerald-400';
+        else if (val >= 60) cls = 'bg-sky-500';
+        else if (val >= 30) cls = 'bg-sky-700';
+        else if (val > 0) cls = 'bg-sky-900';
+        cells.push(`<div title="${k}: ${val} XP" class="heatmap-cell aspect-square rounded-md ${cls} flex items-center justify-center text-[9px] text-white/70">${i === 0 ? '今' : ''}</div>`);
+      }
+      heatWrap.innerHTML = cells.join('');
+
+      const listWrap = document.getElementById('timeline-list');
+      listWrap.innerHTML = state.logs.length ? state.logs.map(log => {
+        const meta = ATTR_META[log.attr] || ATTR_META.knowledge;
+        return `
+          <div class="flex items-center justify-between gap-3 rounded-xl border border-slate-800/90 bg-slate-900/60 px-3.5 py-2.5 text-xs">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-slate-800" style="color:${meta.color}">
+                <i data-lucide="${meta.icon}" class="h-3.5 w-3.5"></i>
+              </span>
+              <div class="min-w-0">
+                <p class="truncate font-semibold text-slate-100">${log.title}</p>
+                <p class="text-[10px] text-slate-400">${log.date} ${log.time}</p>
+              </div>
+            </div>
+            <div class="shrink-0 text-right">
+              <div class="font-semibold text-sky-300">+${log.xp} XP</div>
+              <div class="text-[10px] text-slate-400">+${log.attrGain} ${meta.label}${log.cash > 0 ? ` · +¥${log.cash}` : ''}</div>
+            </div>
+          </div>`;
+      }).join('') : '<p class="py-8 text-center text-xs text-slate-400">还没有记录，回总览点一下打卡就开始积累你的成长轨迹！</p>';
+    }
+
+    function renderAll() {
+      renderHeaderAndStats();
+      renderAttributes();
+      renderActions();
+      renderBooksAndAchievements();
+      renderTimeline();
+      renderCharts();
+      if (window.lucide && typeof lucide.createIcons === 'function') {
+        lucide.createIcons();
+      }
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tabName);
+      });
+      ['dashboard', 'actions', 'books', 'timeline'].forEach(id => {
+        document.getElementById('view-' + id).classList.toggle('hidden', id !== tabName);
+      });
+      if (tabName === 'dashboard') {
+        setTimeout(() => {
+          radarChart && radarChart.resize();
+          trendChart && trendChart.resize();
+        }, 50);
+      }
+    }
+
+    function openModal(id) {
+      const m = document.getElementById(id);
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeModal(id) {
+      const m = document.getElementById(id);
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    // Global event delegation
+    document.addEventListener('click', (e) => {
+      const tabBtn = e.target.closest('[data-tab]');
+      if (tabBtn) return switchTab(tabBtn.dataset.tab);
+
+      const gotoBtn = e.target.closest('[data-goto]');
+      if (gotoBtn) return switchTab(gotoBtn.dataset.goto);
+
+      const runBtn = e.target.closest('[data-run-action]');
+      if (runBtn) return executeAction(runBtn.dataset.runAction);
+
+      const filterBtn = e.target.closest('[data-filter]');
+      if (filterBtn) {
+        currentFilter = filterBtn.dataset.filter;
+        renderActions();
+        lucide.createIcons();
+        return;
+      }
+
+      const delAct = e.target.closest('[data-delete-action]');
+      if (delAct) {
+        state.actions = state.actions.filter(a => a.id !== delAct.dataset.deleteAction);
+        saveState();
+        renderActions();
+        lucide.createIcons();
+        showToast('已删除该自定义行动', 'info');
+        return;
+      }
+
+      const bookStep = e.target.closest('[data-book-step]');
+      if (bookStep) {
+        const [id, step] = bookStep.dataset.bookStep.split(':');
+        return advanceBook(id, Number(step));
+      }
+
+      const delBook = e.target.closest('[data-delete-book]');
+      if (delBook) {
+        state.books = state.books.filter(b => b.id !== delBook.dataset.deleteBook);
+        saveState();
+        renderBooksAndAchievements();
+        lucide.createIcons();
+        showToast('已从书架移除', 'info');
+        return;
+      }
+
+      const closeBtn = e.target.closest('[data-close]');
+      if (closeBtn) return closeModal(closeBtn.dataset.close);
+    });
+
+    document.getElementById('btn-new-day').addEventListener('click', () => {
+      state.player.day += 1;
+      state.player.energy = 100;
+      state.player.focus = 100;
+      state.player.mood = Math.min(100, Math.max(85, state.player.mood + 15));
+      saveState();
+      renderAll();
+      showToast(`🌅 进入第 ${state.player.day} 天！体力与专注已完全恢复`, 'success');
+    });
+
+    document.getElementById('btn-open-add-action').addEventListener('click', () => openModal('modal-action'));
+    document.getElementById('btn-open-add-action-2').addEventListener('click', () => openModal('modal-action'));
+    document.getElementById('btn-open-add-book').addEventListener('click', () => openModal('modal-book'));
+    document.getElementById('btn-open-profile').addEventListener('click', () => {
+      document.getElementById('input-profile-name').value = state.player.name;
+      openModal('modal-profile');
+    });
+
+    document.getElementById('form-add-action').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const attr = fd.get('attr');
+      state.actions.unshift({
+        id: 'act-' + Date.now(),
+        title: String(fd.get('title')).trim(),
+        attr,
+        duration: String(fd.get('duration')).trim() || '30m',
+        attrGain: Number(fd.get('attrGain')) || 15,
+        xp: Number(fd.get('xp')) || 15,
+        cash: Number(fd.get('cash')) || 0,
+        energyDelta: Number(fd.get('energyDelta')) || 0,
+        focusDelta: Number(fd.get('focusDelta')) || 0,
+        moodDelta: Number(fd.get('moodDelta')) || 0,
+        icon: ATTR_META[attr].icon,
+        builtin: false
+      });
+      e.target.reset();
+      closeModal('modal-action');
+      saveState();
+      renderAll();
+      showToast('已创建新行动！', 'success');
+    });
+
+    document.getElementById('form-add-book').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      state.books.unshift({
+        id: 'book-' + Date.now(),
+        title: String(fd.get('title')).trim(),
+        author: String(fd.get('author')).trim(),
+        readPages: 0,
+        totalPages: Math.max(10, Number(fd.get('totalPages')) || 200),
+        rewarded: false
+      });
+      e.target.reset();
+      closeModal('modal-book');
+      saveState();
+      renderAll();
+      showToast('书籍已上架！', 'success');
+    });
+
+    document.getElementById('form-profile').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('input-profile-name').value.trim();
+      if (name) {
+        state.player.name = name;
+        saveState();
+        renderHeaderAndStats();
+        showToast('角色昵称已更新', 'success');
+      }
+      closeModal('modal-profile');
+    });
+
+    document.getElementById('btn-export-json').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `life-os-backup-${todayKey()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('已导出 JSON 备份文件', 'success');
+    });
+
+    document.getElementById('input-import-json').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (parsed && parsed.player && parsed.attrs) {
+            state = Object.assign(createDefaultState(), parsed);
+            saveState();
+            renderAll();
+            showToast('备份导入成功！', 'success');
+          } else {
+            showToast('文件格式不正确', 'warn');
+          }
+        } catch {
+          showToast('无法解析该 JSON 文件', 'warn');
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    let resetArmed = false;
+    document.getElementById('btn-reset-all').addEventListener('click', (e) => {
+      const btn = e.currentTarget;
+      if (!resetArmed) {
+        resetArmed = true;
+        btn.textContent = '再点一次确认重置';
+        setTimeout(() => {
+          resetArmed = false;
+          btn.innerHTML = '<i data-lucide="trash-2" class="h-3.5 w-3.5"></i>重置存档';
+          lucide.createIcons();
+        }, 3000);
+        return;
+      }
+      state = createDefaultState();
+      resetArmed = false;
+      btn.innerHTML = '<i data-lucide="trash-2" class="h-3.5 w-3.5"></i>重置存档';
+      saveState();
+      renderAll();
+      showToast('已重置为初始状态', 'info');
+    });
+
+    document.getElementById('btn-open-sync').addEventListener('click', () => {
+      populateSyncModal();
+      openModal('modal-sync');
+    });
+
+    document.getElementById('btn-gen-sync-code').addEventListener('click', () => {
+      const part = () => Math.random().toString(36).slice(2, 6);
+      document.getElementById('input-sync-code').value = `life-${part()}-${part()}`;
+    });
+
+    document.getElementById('form-sync-config').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const cfg = loadSyncConfig();
+      cfg.url = normalizeSupabaseUrl(document.getElementById('input-sync-url').value);
+      cfg.key = document.getElementById('input-sync-key').value.trim();
+      cfg.syncCode = document.getElementById('input-sync-code').value.trim();
+      cfg.autoSync = document.getElementById('input-sync-auto').checked;
+      saveSyncConfig(cfg);
+      restartSyncPolling();
+      if (!isSyncConfigured(cfg)) {
+        refreshSyncStatusUI();
+        showToast('请完整填写 URL、Key 和同步口令', 'warn');
+        return;
+      }
+      await smartSync({ silent: false });
+    });
+
+    document.getElementById('btn-sync-push').addEventListener('click', async () => {
+      const cfg = loadSyncConfig();
+      cfg.url = normalizeSupabaseUrl(document.getElementById('input-sync-url').value);
+      cfg.key = document.getElementById('input-sync-key').value.trim();
+      cfg.syncCode = document.getElementById('input-sync-code').value.trim();
+      cfg.autoSync = document.getElementById('input-sync-auto').checked;
+      saveSyncConfig(cfg);
+      restartSyncPolling();
+      await pushToCloud({ silent: false });
+    });
+
+    document.getElementById('btn-sync-pull').addEventListener('click', async () => {
+      const cfg = loadSyncConfig();
+      cfg.url = normalizeSupabaseUrl(document.getElementById('input-sync-url').value);
+      cfg.key = document.getElementById('input-sync-key').value.trim();
+      cfg.syncCode = document.getElementById('input-sync-code').value.trim();
+      cfg.autoSync = document.getElementById('input-sync-auto').checked;
+      saveSyncConfig(cfg);
+      restartSyncPolling();
+      await pullFromCloud({ silent: false, force: true });
+    });
+
+    document.getElementById('btn-sync-disconnect').addEventListener('click', () => {
+      saveSyncConfig({ url: '', key: '', syncCode: '', autoSync: false, lastSyncedAt: null });
+      restartSyncPolling();
+      populateSyncModal();
+      showToast('已清除本地云同步配置', 'info');
+    });
+
+    document.getElementById('btn-copy-sql').addEventListener('click', () => {
+      const text = document.getElementById('supabase-sql-block').innerText;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast('SQL 已复制到剪贴板', 'success')).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    });
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('SQL 已复制到剪贴板', 'success');
+      } catch {
+        showToast('请手动选中 SQL 复制', 'warn');
+      }
+      ta.remove();
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        const cfg = loadSyncConfig();
+        if (cfg.autoSync && isSyncConfigured(cfg)) {
+          pullFromCloud({ silent: true, force: false });
+        }
+      }
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      renderAll();
+      refreshSyncStatusUI();
+      restartSyncPolling();
+      const cfg = loadSyncConfig();
+      if (cfg.autoSync && isSyncConfigured(cfg)) {
+        pullFromCloud({ silent: true, force: false });
+      }
+    });
+  </script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
